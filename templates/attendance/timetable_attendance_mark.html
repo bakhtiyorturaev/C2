@@ -1,0 +1,104 @@
+{% extends "base/base.html" %}
+
+{% block title %}Davomat belgilash | Mening universitetim{% endblock %}
+{% block page_title %}Davomat belgilash{% endblock %}
+{% block breadcrumb %}Akademik{% endblock %}
+
+{% block content %}
+<style>
+    .mark-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .mark-date {
+        min-height: 38px;
+        padding: 8px 10px;
+        border: 1px solid #d8e0ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #29384b;
+    }
+
+    .mark-check {
+        width: 22px;
+        height: 22px;
+        accent-color: #0e7490;
+    }
+</style>
+
+<div class="page-header">
+    <h1><i class="bi bi-clipboard2-check text-primary me-2"></i> Davomat belgilash</h1>
+    <p>{{ mark_info.group_name }} · {{ mark_info.subject_name }} · {{ mark_info.lesson_kind }} · {{ mark_info.time_label }}</p>
+</div>
+
+<form method="get" class="card" style="margin-bottom: 18px;">
+    <div class="card-header mark-toolbar">
+        <span class="card-header-title">
+            <span class="icon"><i class="bi bi-calendar-event"></i></span>
+            Sana tanlash
+        </span>
+        <div class="mark-toolbar">
+            <input class="mark-date" type="date" name="date" value="{{ mark_date|date:'Y-m-d' }}">
+            <button class="btn btn-primary" type="submit">Ko'rish</button>
+        </div>
+    </div>
+</form>
+
+<form method="post" class="card">
+    {% csrf_token %}
+    <input type="hidden" name="date" value="{{ mark_date|date:'Y-m-d' }}">
+    <div class="card-header">
+        <span class="card-header-title">
+            <span class="icon"><i class="bi bi-people"></i></span>
+            {{ mark_date|date:"d.m.Y" }} uchun ro'yxat
+        </span>
+        {% if mark_is_editable %}
+            <button class="btn btn-primary" type="submit">Saqlash</button>
+        {% else %}
+            <span class="badge badge-gray">Tahrirlash yopilgan</span>
+        {% endif %}
+    </div>
+
+    {% if mark_students %}
+    <div class="table-scroll">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th class="table-leading-cell">Talaba</th>
+                    <th>ID</th>
+                    <th>Holat</th>
+                    <th>Yo'qlama foizi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in mark_students %}
+                <tr>
+                    <td>{{ student.index }}</td>
+                    <td class="table-leading-cell"><strong>{{ student.name }}</strong></td>
+                    <td>{{ student.student_id }}</td>
+                    <td>
+                        <label>
+                            <input class="mark-check" type="checkbox" name="present_students" value="{{ student.id }}" {% if student.is_present %}checked{% endif %} {% if not mark_is_editable %}disabled{% endif %}>
+                            Bor
+                        </label>
+                    </td>
+                    <td>{{ student.absence_percent }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-people text-muted"></i></div>
+        <h3>Talabalar topilmadi</h3>
+        <p>Bu dars guruhida talaba mavjud emas.</p>
+    </div>
+    {% endif %}
+</form>
+{% endblock %}

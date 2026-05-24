@@ -1,0 +1,29 @@
+{% extends "base/base.html" %}
+
+{% block title %}Davomat qo'shish | Mening universitetim{% endblock %}
+{% block page_title %}Davomat qo'shish{% endblock %}
+{% block breadcrumb %}Akademik{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-plus-circle text-primary me-2"></i> Davomat qo'shish</h1>
+    <p>Talaba, fan, sana va holatni kiriting.</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-header-title">
+            <span class="icon"><i class="bi bi-ui-checks"></i></span>
+            Yangi yozuv
+        </span>
+    </div>
+    <form method="post" style="padding: 18px; display: grid; gap: 14px;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div>
+            <button class="btn btn-primary" type="submit">Saqlash</button>
+            <a class="btn" href="{% url 'attendance_list' %}">Bekor qilish</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

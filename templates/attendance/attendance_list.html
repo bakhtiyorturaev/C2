@@ -1,0 +1,553 @@
+{% extends "base/base.html" %}
+
+{% block title %}Davomat | Mening universitetim{% endblock %}
+{% block page_title %}Davomat{% endblock %}
+{% block breadcrumb %}Akademik{% endblock %}
+
+{% block content %}
+<style>
+    .attendance-shell {
+        display: grid;
+        gap: 18px;
+    }
+
+    .attendance-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .attendance-title {
+        margin: 0;
+        color: #16263d;
+        font-size: 2rem;
+        font-weight: 800;
+    }
+
+    .attendance-subtitle {
+        margin-top: 6px;
+        color: #778596;
+        font-size: 0.95rem;
+    }
+
+    .attendance-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .attendance-button,
+    .attendance-chip {
+        min-height: 36px;
+        padding: 0 12px;
+        border: 1px solid #d8e0ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #536173;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.92rem;
+        text-decoration: none;
+    }
+
+    .attendance-button.primary {
+        border-color: #0e7490;
+        background: #0e7490;
+        color: #fff;
+    }
+
+    .attendance-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .attendance-stat {
+        min-height: 112px;
+        padding: 16px;
+        border: 1px solid #e4ebf2;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+    }
+
+    .attendance-stat-label {
+        color: #7d8898;
+        font-size: 0.86rem;
+    }
+
+    .attendance-stat-value {
+        margin-top: 8px;
+        color: #16263d;
+        font-family: 'Manrope', sans-serif;
+        font-size: 1.65rem;
+        font-weight: 800;
+    }
+
+    .attendance-stat-sub {
+        margin-top: 4px;
+        color: #8c96a4;
+        font-size: 0.84rem;
+    }
+
+    .attendance-card {
+        border: 1px solid #e4ebf2;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .attendance-card-head {
+        padding: 14px 16px;
+        border-bottom: 1px solid #edf2f7;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .attendance-card-title {
+        color: #17263d;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .attendance-filter {
+        padding: 14px 16px;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(120px, 1fr));
+        gap: 10px;
+        border-bottom: 1px solid #edf2f7;
+    }
+
+    .attendance-filter .wide {
+        grid-column: span 2;
+    }
+
+    .attendance-input {
+        width: 100%;
+        min-height: 38px;
+        padding: 8px 10px;
+        border: 1px solid #d8e0ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #29384b;
+    }
+
+    .attendance-filter-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .attendance-summary-grid {
+        padding: 16px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .attendance-mini-panel {
+        border: 1px solid #edf2f7;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .attendance-mini-title {
+        padding: 11px 12px;
+        background: #f8fafc;
+        color: #24364d;
+        font-weight: 800;
+    }
+
+    .attendance-mini-row {
+        padding: 10px 12px;
+        border-top: 1px solid #edf2f7;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        color: #536173;
+        font-size: 0.9rem;
+    }
+
+    .attendance-mini-row strong {
+        color: #17263d;
+    }
+
+    .attendance-tabs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .attendance-tab {
+        min-height: 32px;
+        padding: 0 11px;
+        border: 1px solid #d8e0ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #687588;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    .attendance-tab.active {
+        border-color: #0e7490;
+        background: #e8f6f8;
+        color: #155e75;
+        font-weight: 700;
+    }
+
+    .attendance-status {
+        min-width: 72px;
+        min-height: 28px;
+        padding: 0 9px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.78rem;
+    }
+
+    .attendance-status.present {
+        background: rgba(21, 127, 92, 0.12);
+        color: #157f5c;
+    }
+
+    .attendance-status.absent {
+        background: rgba(182, 68, 68, 0.12);
+        color: #b64444;
+    }
+
+    .attendance-pagination {
+        padding: 14px 16px;
+        border-top: 1px solid #edf2f7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .attendance-page-link,
+    .attendance-page-current {
+        min-height: 34px;
+        padding: 0 12px;
+        border: 1px solid #d8e0ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #536173;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .attendance-page-current {
+        background: #f8fafc;
+        font-weight: 700;
+    }
+
+    @media (max-width: 1100px) {
+        .attendance-stats,
+        .attendance-summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .attendance-filter {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 720px) {
+        .attendance-stats,
+        .attendance-summary-grid,
+        .attendance-filter {
+            grid-template-columns: 1fr;
+        }
+
+        .attendance-filter .wide {
+            grid-column: auto;
+        }
+    }
+</style>
+
+<div class="attendance-shell">
+    <div class="attendance-header">
+        <div>
+            <h1 class="attendance-title">
+                <i class="bi bi-clipboard2-check text-primary me-2"></i>
+                {% if admin_mode %}Davomat boshqaruvi{% else %}Mening davomatim{% endif %}
+            </h1>
+            <div class="attendance-subtitle">
+                {% if admin_mode %}
+                    Talabalar davomatini guruh, fan va sana bo'yicha kuzatish
+                {% else %}
+                    {{ semester_label }}{% if student_group_label %} · {{ student_group_label }}{% endif %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="attendance-actions">
+            {% if admin_mode %}
+                <a class="attendance-button primary" href="{% url 'attendance_create' %}">
+                    <i class="bi bi-plus-lg"></i> Yangi davomat
+                </a>
+                <a class="attendance-button" href="{% url 'attendance_report' %}">
+                    <i class="bi bi-bar-chart"></i> Hisobot
+                </a>
+            {% else %}
+                <span class="attendance-chip"><i class="bi bi-clock-history"></i> Qoldirilgan soatlar: {{ absent_hours }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="attendance-stats">
+        <div class="attendance-stat">
+            <div class="attendance-stat-label">Jami yozuvlar</div>
+            <div class="attendance-stat-value">{{ total_records|default:0 }}</div>
+            <div class="attendance-stat-sub">{% if admin_mode %}Filter bo'yicha{% else %}Tanlangan semestr{% endif %}</div>
+        </div>
+        <div class="attendance-stat">
+            <div class="attendance-stat-label">Kelgan</div>
+            <div class="attendance-stat-value">{{ present_count|default:0 }}</div>
+            <div class="attendance-stat-sub">{% if present_hours %}{{ present_hours }} soat{% else %}Davomat yozuvlari{% endif %}</div>
+        </div>
+        <div class="attendance-stat">
+            <div class="attendance-stat-label">Kelmagan</div>
+            <div class="attendance-stat-value">{{ absent_count|default:0 }}</div>
+            <div class="attendance-stat-sub">{% if absent_hours %}{{ absent_hours }} soat{% else %}Yo'qlama yozuvlari{% endif %}</div>
+        </div>
+        <div class="attendance-stat">
+            <div class="attendance-stat-label">Davomat foizi</div>
+            <div class="attendance-stat-value">{{ attendance_rate|default:0 }}%</div>
+            <div class="attendance-stat-sub">{% if excused_hours or unexcused_hours %}Sababli {{ excused_hours }} · Sababsiz {{ unexcused_hours }}{% else %}Kelganlar ulushi{% endif %}</div>
+        </div>
+    </div>
+
+    {% if admin_mode %}
+    <div class="attendance-card">
+        <div class="attendance-card-head">
+            <div class="attendance-card-title"><i class="bi bi-funnel"></i> Filterlar</div>
+            {% if active_filters_count %}<span class="badge badge-indigo">{{ active_filters_count }} ta faol</span>{% endif %}
+        </div>
+        <form class="attendance-filter" method="get">
+            <input type="hidden" name="admin_view" value="{{ admin_view }}">
+            <input class="attendance-input wide" type="search" name="q" value="{{ search_query }}" placeholder="Talaba, guruh, fan yoki o'qituvchi">
+            <input class="attendance-input" type="date" name="date_from" value="{{ date_from }}">
+            <input class="attendance-input" type="date" name="date_to" value="{{ date_to }}">
+            <select class="attendance-input" name="group">
+                <option value="">Barcha guruhlar</option>
+                {% for group in group_options %}
+                    <option value="{{ group.pk }}" {% if group.pk|stringformat:"s" == selected_group %}selected{% endif %}>{{ group.name }}</option>
+                {% endfor %}
+            </select>
+            <select class="attendance-input" name="subject">
+                <option value="">Barcha fanlar</option>
+                {% for subject in subject_options %}
+                    <option value="{{ subject.pk }}" {% if subject.pk|stringformat:"s" == selected_subject %}selected{% endif %}>{{ subject.name }}</option>
+                {% endfor %}
+            </select>
+            <select class="attendance-input" name="status">
+                <option value="">Barcha holatlar</option>
+                <option value="present" {% if selected_status == "present" %}selected{% endif %}>Bor</option>
+                <option value="absent" {% if selected_status == "absent" %}selected{% endif %}>Yo'q</option>
+            </select>
+            <div class="attendance-filter-actions">
+                <button class="attendance-button primary" type="submit"><i class="bi bi-search"></i> Qidirish</button>
+                <a class="attendance-button" href="{% url 'attendance_list' %}"><i class="bi bi-x-lg"></i> Tozalash</a>
+            </div>
+        </form>
+    </div>
+
+    {% if admin_view == "summary" %}
+    <div class="attendance-card">
+        <div class="attendance-card-head">
+            <div class="attendance-card-title"><i class="bi bi-grid-3x3-gap"></i> Qisqa tahlil</div>
+            <div class="attendance-tabs">
+                <a class="attendance-tab active" href="?admin_view=summary&q={{ search_query }}&date_from={{ date_from }}&date_to={{ date_to }}&group={{ selected_group }}&subject={{ selected_subject }}&status={{ selected_status }}">Tahlil</a>
+                <a class="attendance-tab" href="?admin_view=list&q={{ search_query }}&date_from={{ date_from }}&date_to={{ date_to }}&group={{ selected_group }}&subject={{ selected_subject }}&status={{ selected_status }}">Ro'yxat</a>
+            </div>
+        </div>
+        <div class="attendance-summary-grid">
+            <div class="attendance-mini-panel">
+                <div class="attendance-mini-title">Guruhlar</div>
+                {% for row in group_summary %}
+                    <div class="attendance-mini-row"><strong>{{ row.group_name }}</strong><span>{{ row.absent }} yo'q · {{ row.rate }}%</span></div>
+                {% empty %}
+                    <div class="attendance-mini-row">Ma'lumot yo'q</div>
+                {% endfor %}
+            </div>
+            <div class="attendance-mini-panel">
+                <div class="attendance-mini-title">Fanlar</div>
+                {% for row in subject_summary %}
+                    <div class="attendance-mini-row"><strong>{{ row.subject_name }}</strong><span>{{ row.absent }} yo'q · {{ row.rate }}%</span></div>
+                {% empty %}
+                    <div class="attendance-mini-row">Ma'lumot yo'q</div>
+                {% endfor %}
+            </div>
+            <div class="attendance-mini-panel">
+                <div class="attendance-mini-title">Ko'proq e'tibor kerak</div>
+                {% for row in risk_students %}
+                    <div class="attendance-mini-row"><strong>{{ row.student_name }}</strong><span>{{ row.group_name }} · {{ row.absent }} ta</span></div>
+                {% empty %}
+                    <div class="attendance-mini-row">Xavfli holat topilmadi</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="attendance-card">
+        <div class="attendance-card-head">
+            <div class="attendance-card-title"><i class="bi bi-sliders"></i> Ko'rinish</div>
+            <div class="attendance-tabs">
+                <a class="attendance-tab {% if grouped_mode %}active{% endif %}" href="?semester={{ selected_semester }}&view=subject"><i class="bi bi-journal-bookmark"></i> Fanlar bo'yicha</a>
+                <a class="attendance-tab {% if not grouped_mode %}active{% endif %}" href="?semester={{ selected_semester }}&view=list"><i class="bi bi-list-ul"></i> Sana bo'yicha</a>
+            </div>
+        </div>
+        <form class="attendance-filter" method="get">
+            <input type="hidden" name="view" value="{% if grouped_mode %}subject{% else %}list{% endif %}">
+            <select class="attendance-input" name="semester">
+                {% for semester in semester_options %}
+                    <option value="{{ semester.pk }}" {% if semester.pk|stringformat:"s" == selected_semester %}selected{% endif %}>
+                        {{ semester.academic_year.name }} · {{ semester.number }}-semestr
+                    </option>
+                {% empty %}
+                    <option value="">Semestr topilmadi</option>
+                {% endfor %}
+            </select>
+            <button class="attendance-button primary" type="submit"><i class="bi bi-arrow-repeat"></i> Yangilash</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="attendance-card">
+        <div class="attendance-card-head">
+            <div class="attendance-card-title">
+                <i class="bi bi-table"></i>
+                {% if admin_mode %}Davomat ro'yxati{% elif grouped_mode %}Fanlar kesimida qoldirilgan darslar{% else %}Qoldirilgan darslar tarixi{% endif %}
+            </div>
+            {% if admin_mode and admin_view == "summary" %}
+                <a class="attendance-tab" href="?admin_view=list&q={{ search_query }}&date_from={{ date_from }}&date_to={{ date_to }}&group={{ selected_group }}&subject={{ selected_subject }}&status={{ selected_status }}">To'liq ro'yxat</a>
+            {% endif %}
+        </div>
+
+        {% if not admin_mode and grouped_mode %}
+            {% if subject_summary %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th class="table-leading-cell">Fan</th>
+                            <th>O'qituvchi</th>
+                            <th>Ma'ruza</th>
+                            <th>Amaliy</th>
+                            <th>Laboratoriya</th>
+                            <th>Sababli</th>
+                            <th>Sababsiz</th>
+                            <th>Jami</th>
+                            <th>Oxirgi sana</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in subject_summary %}
+                        <tr>
+                            <td class="table-leading-cell"><strong>{{ row.subject.name }}</strong></td>
+                            <td>{{ row.teacher_name }}</td>
+                            <td>{{ row.lecture_hours }} soat</td>
+                            <td>{{ row.practice_hours }} soat</td>
+                            <td>{{ row.laboratory_hours }} soat</td>
+                            <td><span class="badge badge-emerald">{{ row.excused_hours }} soat</span></td>
+                            <td><span class="badge badge-rose">{{ row.unexcused_hours }} soat</span></td>
+                            <td><strong>{{ row.total_hours }} soat</strong></td>
+                            <td>{{ row.last_date|date:"d.m.Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="bi bi-check2-circle text-muted"></i></div>
+                <h3>Qoldirilgan dars yo'q</h3>
+                <p>Tanlangan semestr bo'yicha yo'qlama yozuvlari topilmadi.</p>
+            </div>
+            {% endif %}
+        {% else %}
+            {% if attendances %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            {% if admin_mode %}<th class="table-leading-cell">Talaba</th>{% endif %}
+                            <th>Sana</th>
+                            {% if admin_mode %}<th>Guruh</th>{% endif %}
+                            <th>Fan</th>
+                            <th>O'qituvchi</th>
+                            <th>Holat</th>
+                            <th>Sabab</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in attendances %}
+                        <tr>
+                            {% if admin_mode %}
+                            <td class="table-leading-cell">
+                                <strong>{{ item.student.user.get_full_name|default:item.student.user.username }}</strong>
+                            </td>
+                            {% endif %}
+                            <td>{{ item.date|date:"d.m.Y" }}</td>
+                            {% if admin_mode %}<td>{{ item.student.group.name|default:"—" }}</td>{% endif %}
+                            <td>{{ item.subject.name }}</td>
+                            <td>
+                                {% if item.timetable and item.timetable.teacher %}
+                                    {{ item.timetable.teacher.user.get_full_name|default:item.timetable.teacher.user.username }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="attendance-status {{ item.status }}">
+                                    {{ item.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ item.get_absence_kind_display|default:"—" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="bi bi-clipboard-x text-muted"></i></div>
+                <h3>Davomat topilmadi</h3>
+                <p>Tanlangan shartlar bo'yicha yozuv mavjud emas.</p>
+            </div>
+            {% endif %}
+        {% endif %}
+
+        {% if page_obj and page_obj.paginator.num_pages > 1 %}
+        <div class="attendance-pagination">
+            {% if page_obj.has_previous %}
+                <a class="attendance-page-link" href="?page={{ page_obj.previous_page_number }}"><i class="bi bi-chevron-left"></i> Oldingi</a>
+            {% endif %}
+            <span class="attendance-page-current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a class="attendance-page-link" href="?page={{ page_obj.next_page_number }}">Keyingi <i class="bi bi-chevron-right"></i></a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

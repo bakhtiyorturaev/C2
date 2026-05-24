@@ -1,0 +1,315 @@
+{% extends "base/base.html" %}
+
+{% block title %}Mening dars jadvalim | Mening universitetim{% endblock %}
+{% block page_title %}Dars jadvali{% endblock %}
+{% block breadcrumb %}Akademik{% endblock %}
+
+{% block content %}
+<style>
+    .teacher-timetable-shell {
+        display: grid;
+        gap: 20px;
+    }
+
+    .teacher-timetable-toolbar,
+    .teacher-timetable-board,
+    .teacher-timetable-empty {
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .teacher-timetable-toolbar {
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .teacher-timetable-filter {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        position: relative;
+    }
+
+    .teacher-timetable-filter label {
+        color: #8b96a7;
+        font-size: 0.84rem;
+    }
+
+    .teacher-timetable-filter select {
+        min-width: 220px;
+        min-height: 36px;
+        padding: 8px 34px 8px 12px;
+        border-radius: 0;
+        border: 1px solid #cfd7e2;
+        background: #fff;
+        color: #49586b;
+        font-size: 0.93rem;
+        appearance: none;
+    }
+
+    .teacher-timetable-filter::after {
+        content: "";
+        position: absolute;
+        right: 12px;
+        top: calc(50% + 8px);
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid #8c96a4;
+        transform: translateY(-30%);
+        pointer-events: none;
+    }
+
+    .teacher-timetable-month-nav {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .teacher-timetable-month-link {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: #fff;
+        display: inline-grid;
+        place-items: center;
+        color: var(--text);
+    }
+
+    .teacher-timetable-month-label {
+        min-width: 170px;
+        text-align: center;
+        font-family: 'Manrope', sans-serif;
+        font-size: 1.15rem;
+        font-weight: 800;
+    }
+
+    .teacher-timetable-board {
+        overflow: hidden;
+    }
+
+    .teacher-timetable-scroll {
+        overflow-x: auto;
+    }
+
+    .teacher-timetable-grid {
+        min-width: 1020px;
+    }
+
+    .teacher-timetable-weekdays,
+    .teacher-timetable-week {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .teacher-timetable-weekdays {
+        background: linear-gradient(90deg, #0f4c81, #2d79b5);
+        color: #fff;
+    }
+
+    .teacher-timetable-weekday {
+        padding: 11px 10px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 0.95rem;
+        border-right: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .teacher-timetable-weekday:last-child {
+        border-right: none;
+    }
+
+    .teacher-timetable-week {
+        border-top: 1px solid var(--border);
+    }
+
+    .teacher-timetable-day {
+        min-height: 138px;
+        padding: 8px 8px 6px;
+        border-right: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.94);
+    }
+
+    .teacher-timetable-day:last-child {
+        border-right: none;
+    }
+
+    .teacher-timetable-day.is-muted {
+        background: rgba(241, 245, 249, 0.72);
+    }
+
+    .teacher-timetable-day.is-today {
+        background: linear-gradient(180deg, rgba(224, 242, 254, 0.92), rgba(255, 255, 255, 0.96));
+    }
+
+    .teacher-timetable-day-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 2px;
+    }
+
+    .teacher-timetable-day-number {
+        font-family: 'Manrope', sans-serif;
+        font-size: 0.96rem;
+        font-weight: 800;
+    }
+
+    .teacher-timetable-day-tag {
+        min-height: 26px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: rgba(14, 116, 144, 0.1);
+        color: var(--primary-strong);
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .teacher-timetable-items {
+        display: grid;
+        gap: 5px;
+    }
+
+    .teacher-timetable-item {
+        padding: 7px 8px;
+        border-radius: 10px;
+        border: 1px solid rgba(45, 121, 181, 0.22);
+        background: #fff;
+        box-shadow: 0 10px 22px rgba(15, 76, 129, 0.06);
+        color: inherit;
+        text-decoration: none;
+        display: block;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .teacher-timetable-item:hover {
+        transform: translateY(-1px);
+        border-color: rgba(45, 121, 181, 0.34);
+        box-shadow: 0 12px 24px rgba(15, 76, 129, 0.10);
+    }
+
+    .teacher-timetable-item-time {
+        color: var(--primary-strong);
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        line-height: 1.3;
+    }
+
+    .teacher-timetable-item-title {
+        margin-top: 3px;
+        font-weight: 800;
+        line-height: 1.35;
+        font-size: 0.84rem;
+    }
+
+    .teacher-timetable-item-meta {
+        margin-top: 3px;
+        color: var(--text-soft);
+        font-size: 0.72rem;
+        line-height: 1.35;
+    }
+
+
+    .teacher-timetable-empty {
+        padding: 34px 24px;
+        text-align: center;
+        color: var(--text-soft);
+    }
+
+    .teacher-timetable-empty i {
+        font-size: 2rem;
+        display: block;
+        margin-bottom: 10px;
+    }
+</style>
+
+<section class="teacher-timetable-shell">
+    <form method="get" class="teacher-timetable-toolbar">
+        <div class="teacher-timetable-filter">
+            <label for="semester-select">Semestr</label>
+            <select id="semester-select" name="semester" onchange="this.form.submit()">
+                {% if semester_options %}
+                    {% for semester in semester_options %}
+                    <option value="{{ semester.id }}" {% if selected_semester_id == semester.id|stringformat:"s" %}selected{% endif %}>
+                        {{ semester.academic_year.name }} / {{ semester.number }}-semestr
+                    </option>
+                    {% endfor %}
+                {% else %}
+                    <option value="">Semestr topilmadi</option>
+                {% endif %}
+            </select>
+            <input type="hidden" name="month" value="{{ current_month }}">
+        </div>
+
+        <div class="teacher-timetable-month-nav">
+            <a class="teacher-timetable-month-link" href="?month={{ prev_month }}{% if selected_semester_id %}&semester={{ selected_semester_id }}{% endif %}" aria-label="Oldingi oy">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+            <div class="teacher-timetable-month-label">{{ month_label }}</div>
+            <a class="teacher-timetable-month-link" href="?month={{ next_month }}{% if selected_semester_id %}&semester={{ selected_semester_id }}{% endif %}" aria-label="Keyingi oy">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+    </form>
+
+    {% if total_lessons %}
+    <div class="teacher-timetable-board">
+        <div class="teacher-timetable-scroll">
+            <div class="teacher-timetable-grid">
+                <div class="teacher-timetable-weekdays">
+                    {% for column in weekday_columns %}
+                    <div class="teacher-timetable-weekday">{{ column.label }}</div>
+                    {% endfor %}
+                </div>
+
+                {% for week in month_grid %}
+                <div class="teacher-timetable-week">
+                    {% for day in week %}
+                    <div class="teacher-timetable-day {% if not day.is_current_month %}is-muted{% endif %} {% if day.is_today %}is-today{% endif %}">
+                        <div class="teacher-timetable-day-head">
+                            <div class="teacher-timetable-day-number">{{ day.day_number }}</div>
+                            {% if day.is_today %}
+                            <div class="teacher-timetable-day-tag">Bugun</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="teacher-timetable-items">
+                            {% for item in day.items %}
+                            <a href="{{ item.attendance_url }}" class="teacher-timetable-item">
+                                <div class="teacher-timetable-item-time">{{ item.time_label }} | {{ item.pair_label }}</div>
+                                <div class="teacher-timetable-item-title">{{ item.subject_name }}</div>
+                                <div class="teacher-timetable-item-meta">{{ item.group_name }}</div>
+                                <div class="teacher-timetable-item-meta">Xona: {{ item.room }}</div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="teacher-timetable-empty">
+        <i class="bi bi-calendar-x"></i>
+        Ushbu o'qituvchi uchun jadval topilmadi.
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

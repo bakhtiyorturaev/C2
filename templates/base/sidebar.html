@@ -1,0 +1,61 @@
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="bi bi-buildings"></i></div>
+        <div class="sidebar-brand-text">
+            <strong>Mening universitetim</strong>
+            <span>Universitet boshqaruv tizimi</span>
+        </div>
+        <button class="sidebar-collapse-btn" id="sidebar-collapse-btn" type="button" aria-label="Sidebar yig'ish">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+    </div>
+
+    <div class="sidebar-section">
+        <a href="{% url 'dashboard_home' %}" class="sidebar-nav-item {% if 'dashboard' in request.path %}active{% endif %}">
+            <i class="bi bi-grid nav-icon"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="{% url 'timetable_list' %}" class="sidebar-nav-item {% if 'timetable' in request.path %}active{% endif %}">
+            <i class="bi bi-calendar3 nav-icon"></i>
+            <span>Dars jadvali</span>
+        </a>
+
+        <a href="{% url 'subject_list' %}" class="sidebar-nav-item {% if 'subject' in request.path %}active{% endif %}">
+            <i class="bi bi-journal-richtext nav-icon"></i>
+            <span>Fanlar</span>
+        </a>
+
+        <a href="{% url 'attendance_list' %}" class="sidebar-nav-item {% if 'attendance' in request.path %}active{% endif %}">
+            <i class="bi bi-calendar-check nav-icon"></i>
+            <span>Davomat</span>
+        </a>
+
+        <a href="#" class="sidebar-nav-item">
+            <i class="bi bi-folder2-open nav-icon"></i>
+            <span>Hujjatlar</span>
+            <span class="nav-meta">Tez kunda</span>
+        </a>
+
+        <a href="#" class="sidebar-nav-item">
+            <i class="bi bi-credit-card-2-front nav-icon"></i>
+            <span>To'lovlar</span>
+            <span class="nav-meta">Tez kunda</span>
+        </a>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="sidebar-user-avatar">
+                {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+            </div>
+            <div class="sidebar-user-info">
+                <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                <span>{{ request.user.role }}</span>
+            </div>
+            <a href="{% url 'logout' %}" class="sidebar-user-logout" title="Chiqish">
+                <i class="bi bi-box-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</nav>

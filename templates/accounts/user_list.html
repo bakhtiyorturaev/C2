@@ -1,0 +1,75 @@
+{% extends "base/base.html" %}
+
+{% block title %}Foydalanuvchilar | Mening universitetim{% endblock %}
+{% block page_title %}Foydalanuvchilar ro'yxati{% endblock %}
+{% block breadcrumb %}Admin{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1><i class="bi bi-person-fill text-primary me-2"></i> Foydalanuvchilar</h1>
+    <p>Tizimda ro'yxatdan o'tgan barcha foydalanuvchilar</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-header-title">
+            <span class="icon"><i class="bi bi-people-fill"></i></span>
+            Barcha foydalanuvchilar
+        </span>
+    </div>
+
+    {% if users %}
+    <div class="table-scroll">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th class="table-leading-cell">Ism</th>
+                <th>Username</th>
+                <th>Rol</th>
+                <th>Holat</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td class="table-leading-cell">
+                    <div class="table-cell-name">
+                        <div class="table-avatar">
+                            {{ user.first_name|default:"?"|first|upper }}{{ user.last_name|default:""|first|upper }}
+                        </div>
+                        <div>
+                            <div>{{ user.get_full_name|default:user.username }}</div>
+                            <div class="table-cell-sub">{{ user.email|default:"—" }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td><code>{{ user.username }}</code></td>
+                <td>
+                    <span
+                        class="badge {% if user.role == 'admin' %}badge-rose{% elif user.role == 'teacher' %}badge-indigo{% else %}badge-sky{% endif %}">
+                        {{ user.get_role_display|default:user.role }}
+                    </span>
+                </td>
+                <td>
+                    {% if user.is_active %}
+                    <span class="badge badge-emerald">Faol</span>
+                    {% else %}
+                    <span class="badge badge-gray">Bloklangan</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-person-x-fill text-muted"></i></div>
+        <h3>Foydalanuvchi yo'q</h3>
+        <p>Hozircha hech kim ro'yxatdan o'tmagan.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

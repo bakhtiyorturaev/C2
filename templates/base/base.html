@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Mening universitetim{% endblock %}</title>
+
+  <!-- Google Fonts (preconnect for speed) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Our Design System (no framework) -->
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    {% include "base/sidebar.html" %}
+
+    <div class="main-wrapper" id="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger" id="hamburger" aria-label="Menu">
+            <i class="bi bi-list"></i>
+          </button>
+          <div class="topbar-context">
+            {% if request.user.is_authenticated and request.user.role == "student" and request.user.student_profile.group %}
+            <span class="topbar-group">{{ request.user.student_profile.group.name }}</span>
+            {% else %}
+            <span class="topbar-group">Mening universitetim</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <a href="{% url 'notification_list' %}" class="topbar-icon-btn" title="Bildirishnomalar">
+            <i class="bi bi-bell"></i>
+            {% if request.user.is_authenticated and unread_notifications > 0 %}
+            <span class="notif-dot"></span>
+            {% endif %}
+          </a>
+
+          <a href="{% url 'profile' %}" class="topbar-icon-btn" title="Profil">
+            <i class="bi bi-person-circle"></i>
+          </a>
+
+        </div>
+      </header>
+
+      {% include "base/messages.html" %}
+
+      <main class="page-body">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+
+</body>
+
+</html>

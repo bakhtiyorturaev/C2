@@ -1,0 +1,340 @@
+{% extends "base/base.html" %}
+
+{% block title %}Dars jadvali | Mening universitetim{% endblock %}
+{% block page_title %}Dars jadvali{% endblock %}
+{% block breadcrumb %}Akademik{% endblock %}
+
+{% block content %}
+<style>
+    .student-timetable-shell {
+        display: grid;
+        gap: 16px;
+    }
+
+    .student-timetable-topbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .student-timetable-select-wrap {
+        position: relative;
+    }
+
+    .student-timetable-select {
+        min-width: 116px;
+        height: 32px;
+        padding: 0 32px 0 12px;
+        border: 1px solid #d6deea;
+        border-radius: 8px;
+        background: #fff;
+        color: #1f2937;
+        font-size: 0.92rem;
+        appearance: none;
+    }
+
+    .student-timetable-select-wrap::after {
+        content: "";
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid #64748b;
+        transform: translateY(-25%);
+        pointer-events: none;
+    }
+
+    .student-timetable-group {
+        color: #7c8798;
+        font-size: 0.95rem;
+    }
+
+    .student-timetable-breadcrumb {
+        color: #8a95a5;
+        font-size: 0.9rem;
+    }
+
+    .student-timetable-breadcrumb a {
+        color: #768397;
+        text-decoration: none;
+    }
+
+    .student-timetable-breadcrumb span {
+        margin: 0 8px;
+        color: #c5ccd6;
+    }
+
+    .student-timetable-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .student-timetable-title {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 800;
+        color: #16263d;
+    }
+
+    .student-timetable-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .student-timetable-tab {
+        min-height: 32px;
+        padding: 0 12px;
+        border: 1px solid #d6deea;
+        border-radius: 8px;
+        background: #fff;
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .student-timetable-tab.active,
+    .student-timetable-today {
+        border-color: #2f80ff;
+        background: #2f80ff;
+        color: #fff;
+    }
+
+    .student-timetable-nav {
+        width: 32px;
+        height: 32px;
+        border: 1px solid #d6deea;
+        border-radius: 8px;
+        background: #fff;
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+    }
+
+    .student-timetable-week-label {
+        color: #24364d;
+        font-weight: 700;
+        min-width: 120px;
+        text-align: center;
+    }
+
+    .student-timetable-card {
+        background: #fff;
+        border: 1px solid #e5ebf1;
+        border-radius: 14px;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .student-timetable-grid-wrap {
+        overflow-x: auto;
+    }
+
+    .student-timetable-grid {
+        min-width: 1240px;
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    .student-timetable-grid th,
+    .student-timetable-grid td {
+        border: 1px solid #e8ebef;
+        vertical-align: top;
+    }
+
+    .student-timetable-grid thead th {
+        background: #fff;
+        padding: 12px 8px;
+        text-align: center;
+    }
+
+    .student-timetable-index {
+        width: 46px;
+        color: #64748b;
+        font-weight: 700;
+    }
+
+    .student-timetable-day-number {
+        font-size: 2.1rem;
+        line-height: 1;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .student-timetable-day-name {
+        margin-left: 4px;
+        color: #94a3b8;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .student-timetable-pair {
+        background: #fff;
+        padding: 10px 8px;
+        text-align: center;
+    }
+
+    .student-timetable-pair-time {
+        color: #1f2937;
+        font-size: 0.94rem;
+        font-weight: 500;
+    }
+
+    .student-timetable-slot {
+        height: 120px;
+        padding: 4px;
+        background: #fff;
+    }
+
+    .student-timetable-empty-slot {
+        height: 110px;
+        border-radius: 12px;
+        background:
+            linear-gradient(to bottom, transparent 49%, rgba(233, 236, 241, 0.7) 50%, transparent 51%);
+        background-size: 100% 56px;
+    }
+
+    .student-timetable-lesson {
+        height: 110px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border-left: 3px solid #ff2b93;
+        background: #fff0f7;
+        box-shadow: inset 0 0 0 1px rgba(255, 43, 147, 0.08);
+        display: grid;
+        align-content: space-between;
+        gap: 6px;
+        position: relative;
+    }
+
+    .student-timetable-lesson-title {
+        color: #e11d8a;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .student-timetable-lesson-meta {
+        color: #e11d8a;
+        font-size: 0.9rem;
+        line-height: 1.35;
+    }
+
+    .student-timetable-lesson-time {
+        color: #e11d8a;
+        font-size: 0.88rem;
+        font-weight: 500;
+    }
+
+    .student-timetable-lesson-check {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        width: 36px;
+        height: 36px;
+        border: 4px solid #a8d58f;
+        border-radius: 999px;
+        color: #a8d58f;
+        font-size: 1.4rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.7);
+    }
+
+    .student-timetable-empty {
+        padding: 48px 20px;
+        text-align: center;
+        color: #7b8795;
+    }
+</style>
+
+<section class="student-timetable-shell">
+    <div class="student-timetable-topbar">
+        <form method="get" class="student-timetable-select-wrap">
+            <input type="hidden" name="week" value="{{ request.GET.week|default:today_week }}">
+            <select name="semester" class="student-timetable-select" onchange="this.form.submit()">
+                {% for semester in semester_options %}
+                <option value="{{ semester.id }}" {% if selected_semester_id == semester.id|stringformat:"s" %}selected{% endif %}>{{ semester.number }}-semestr</option>
+                {% endfor %}
+            </select>
+        </form>
+        <div class="student-timetable-group">{{ student_group_label }}</div>
+    </div>
+
+    <div class="student-timetable-breadcrumb">
+        <a href="{% url 'dashboard_home' %}">Asosiy</a><span>/</span><a href="{% url 'student_dashboard' %}">Dashboard</a><span>/</span><span>timetable</span>
+    </div>
+
+    <div class="student-timetable-head">
+        <h1 class="student-timetable-title">Dars jadvali</h1>
+
+        <div class="student-timetable-controls">
+            <span class="student-timetable-tab active">Hafta</span>
+            <span class="student-timetable-tab">Kun</span>
+            <div class="student-timetable-week-label">{{ week_label }}</div>
+            <a class="student-timetable-nav" href="?semester={{ selected_semester_id }}&week={{ prev_week }}"><i class="bi bi-chevron-left"></i></a>
+            <a class="student-timetable-today student-timetable-tab" href="?semester={{ selected_semester_id }}&week={{ today_week }}">Bugun</a>
+            <a class="student-timetable-nav" href="?semester={{ selected_semester_id }}&week={{ next_week }}"><i class="bi bi-chevron-right"></i></a>
+        </div>
+    </div>
+
+    <div class="student-timetable-card">
+        {% if has_lessons %}
+        <div class="student-timetable-grid-wrap">
+            <table class="student-timetable-grid">
+                <thead>
+                    <tr>
+                        <th class="student-timetable-index">#1</th>
+                        {% for day in week_days %}
+                        <th>
+                            <span class="student-timetable-day-number">{{ day.actual_date.day }}</span>
+                            <span class="student-timetable-day-name">{{ day.label|slice:":4" }}</span>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in pair_rows %}
+                    <tr>
+                        <td class="student-timetable-pair">
+                            <div class="student-timetable-pair-time">{{ row.time_label|slice:":5" }}</div>
+                        </td>
+                        {% for cell in row.cells %}
+                        <td class="student-timetable-slot">
+                            {% if cell %}
+                            <div class="student-timetable-lesson">
+                                <div>
+                                    <div class="student-timetable-lesson-title">{{ cell.subject_name }}</div>
+                                    <div class="student-timetable-lesson-meta">{{ cell.lesson_kind }}&nbsp;&nbsp;({{ cell.teacher_name }})</div>
+                                </div>
+                                <div class="student-timetable-lesson-time">{{ cell.time_label }} {{ cell.room }}</div>
+                                <div class="student-timetable-lesson-check"><i class="bi bi-check"></i></div>
+                            </div>
+                            {% else %}
+                            <div class="student-timetable-empty-slot"></div>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="student-timetable-empty">Tanlangan hafta uchun dars jadvali topilmadi.</div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,240 @@
+{% extends "base/base.html" %}
+
+{% block title %}Davomat jurnallari | Mening universitetim{% endblock %}
+{% block page_title %}Davomat jurnallari{% endblock %}
+{% block breadcrumb %}Akademik{% endblock %}
+
+{% block content %}
+<style>
+    .teacher-attendance-shell {
+        display: grid;
+        gap: 18px;
+    }
+
+    .teacher-attendance-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .teacher-attendance-title {
+        margin: 0;
+        color: #16263d;
+        font-size: 2rem;
+        font-weight: 800;
+    }
+
+    .teacher-attendance-subtitle {
+        margin-top: 6px;
+        color: #778596;
+        font-size: 0.95rem;
+    }
+
+    .teacher-attendance-card {
+        border: 1px solid #e4ebf2;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .teacher-attendance-card-head {
+        padding: 14px 16px;
+        border-bottom: 1px solid #edf2f7;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .teacher-attendance-card-title {
+        color: #17263d;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .teacher-attendance-filter {
+        padding: 14px 16px;
+        border-bottom: 1px solid #edf2f7;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .teacher-attendance-input {
+        min-width: 210px;
+        min-height: 38px;
+        padding: 8px 10px;
+        border: 1px solid #d8e0ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #29384b;
+    }
+
+    .teacher-attendance-button,
+    .teacher-attendance-link {
+        min-height: 36px;
+        padding: 0 12px;
+        border: 1px solid #d8e0ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #536173;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        font-size: 0.92rem;
+    }
+
+    .teacher-attendance-button.primary,
+    .teacher-attendance-link.primary {
+        border-color: #0e7490;
+        background: #0e7490;
+        color: #fff;
+    }
+
+    .teacher-attendance-progress {
+        min-width: 124px;
+        height: 8px;
+        border-radius: 999px;
+        background: #edf2f7;
+        overflow: hidden;
+    }
+
+    .teacher-attendance-progress span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: #157f5c;
+    }
+
+    .teacher-attendance-pagination {
+        padding: 14px 16px;
+        border-top: 1px solid #edf2f7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .teacher-attendance-page {
+        min-height: 34px;
+        padding: 0 12px;
+        border: 1px solid #d8e0ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #536173;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    @media (max-width: 720px) {
+        .teacher-attendance-filter,
+        .teacher-attendance-input,
+        .teacher-attendance-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="teacher-attendance-shell">
+    <div class="teacher-attendance-head">
+        <div>
+            <h1 class="teacher-attendance-title"><i class="bi bi-journal-check text-primary me-2"></i> Davomat jurnallari</h1>
+            <div class="teacher-attendance-subtitle">Biriktirilgan darslar bo'yicha davomatni ko'rish va belgilash</div>
+        </div>
+    </div>
+
+    <div class="teacher-attendance-card">
+        <div class="teacher-attendance-card-head">
+            <div class="teacher-attendance-card-title"><i class="bi bi-funnel"></i> Filterlar</div>
+        </div>
+        <form class="teacher-attendance-filter" method="get">
+            <select class="teacher-attendance-input" name="year">
+                <option value="">Barcha o'quv yillari</option>
+                {% for year in year_options %}
+                    <option value="{{ year.pk }}" {% if year.pk|stringformat:"s" == selected_year %}selected{% endif %}>{{ year.name }}</option>
+                {% endfor %}
+            </select>
+            <select class="teacher-attendance-input" name="semester">
+                <option value="">Barcha semestrlar</option>
+                {% for semester in semester_options %}
+                    <option value="{{ semester.pk }}" {% if semester.pk|stringformat:"s" == selected_semester %}selected{% endif %}>
+                        {{ semester.academic_year.name }} · {{ semester.number }}-semestr
+                    </option>
+                {% endfor %}
+            </select>
+            <button class="teacher-attendance-button primary" type="submit"><i class="bi bi-search"></i> Ko'rish</button>
+            <a class="teacher-attendance-button" href="{% url 'attendance_list' %}"><i class="bi bi-x-lg"></i> Tozalash</a>
+        </form>
+
+        {% if teacher_journals %}
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="table-leading-cell">Fan</th>
+                        <th>Guruh</th>
+                        <th>Semestr</th>
+                        <th>Darslar</th>
+                        <th>Belgilangan</th>
+                        <th>Davomat</th>
+                        <th>Amal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in teacher_journals %}
+                    <tr>
+                        <td class="table-leading-cell">
+                            <strong>{{ row.subject_name }}</strong>
+                            <div class="text-muted">{{ row.lesson_kind }} · {{ row.latest_date|date:"d.m.Y"|default:"Hali dars o'tilmagan" }}</div>
+                        </td>
+                        <td>{{ row.group_name }}</td>
+                        <td>{{ row.academic_year }} · {{ row.semester_label }}</td>
+                        <td>{{ row.student_count|default:0 }} talaba</td>
+                        <td>{{ row.marked_count|default:0 }} ta</td>
+                        <td>
+                            <div class="teacher-attendance-progress" title="{{ row.marked_count|default:0 }} / {{ row.student_count|default:0 }}">
+                                <span style="width: {% if row.student_count %}{% widthratio row.marked_count row.student_count 100 %}{% else %}0{% endif %}%;"></span>
+                            </div>
+                            <small class="text-muted">{% if row.is_open %}Bugun ochiq{% else %}Ko'rish rejimi{% endif %}</small>
+                        </td>
+                        <td>
+                            <a class="teacher-attendance-link primary" href="{% url 'attendance_journal_detail' row.id %}">
+                                <i class="bi bi-eye"></i> Ochish
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="bi bi-journal-x text-muted"></i></div>
+            <h3>Jurnal topilmadi</h3>
+            <p>Tanlangan davr bo'yicha sizga biriktirilgan darslar mavjud emas.</p>
+        </div>
+        {% endif %}
+
+        {% if page_obj and page_obj.paginator.num_pages > 1 %}
+        <div class="teacher-attendance-pagination">
+            {% if page_obj.has_previous %}
+                <a class="teacher-attendance-page" href="?year={{ selected_year }}&semester={{ selected_semester }}&page={{ page_obj.previous_page_number }}"><i class="bi bi-chevron-left"></i> Oldingi</a>
+            {% endif %}
+            <span class="teacher-attendance-page">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a class="teacher-attendance-page" href="?year={{ selected_year }}&semester={{ selected_semester }}&page={{ page_obj.next_page_number }}">Keyingi <i class="bi bi-chevron-right"></i></a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

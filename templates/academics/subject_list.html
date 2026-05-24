@@ -1,0 +1,313 @@
+{% extends "base/base.html" %}
+
+{% block title %}Fanlar | Mening universitetim{% endblock %}
+
+{% block content %}
+<style>
+    .subject-page {
+        width: 100%;
+    }
+
+    .subject-breadcrumb {
+        margin-bottom: 18px;
+        color: #8b96a7;
+        font-size: 0.86rem;
+    }
+
+    .subject-breadcrumb a {
+        color: #687588;
+        text-decoration: none;
+    }
+
+    .subject-breadcrumb span {
+        margin: 0 8px;
+        color: #c1c8d3;
+    }
+
+    .subject-panel {
+        background: #fff;
+        border: 1px solid #dfe6ee;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+    }
+
+    .subject-filter-bar {
+        padding: 18px 16px 12px;
+        border-bottom: 1px solid #edf2f7;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .subject-filter {
+        position: relative;
+    }
+
+    .subject-filter select {
+        width: 100%;
+        min-height: 36px;
+        padding: 8px 34px 8px 12px;
+        border: 1px solid #cfd7e2;
+        border-radius: 0;
+        background: #fff;
+        color: #49586b;
+        font-size: 0.93rem;
+        appearance: none;
+    }
+
+    .subject-filter::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid #8c96a4;
+        transform: translateY(-30%);
+        pointer-events: none;
+    }
+
+    .subject-filter.is-reset::after {
+        display: none;
+    }
+
+    .subject-reset {
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 14px;
+        border: 1px solid #cfd7e2;
+        color: #6f7b8a;
+        text-decoration: none;
+        background: #fff;
+        font-size: 0.92rem;
+    }
+
+    .subject-table-wrap {
+        overflow-x: auto;
+    }
+
+    .subject-table {
+        width: 100%;
+        min-width: 980px;
+        border-collapse: collapse;
+    }
+
+    .subject-table th,
+    .subject-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #edf2f7;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .subject-table th {
+        color: #235783;
+        font-size: 0.88rem;
+        font-weight: 700;
+        background: #fff;
+    }
+
+    .subject-table td {
+        color: #2d3b4e;
+        font-size: 0.96rem;
+    }
+
+    .subject-index-col {
+        width: 56px;
+    }
+
+    .subject-title {
+        color: #2b6f9f;
+        font-weight: 500;
+    }
+
+    .subject-subline {
+        margin-top: 2px;
+        color: #718096;
+        font-size: 0.88rem;
+    }
+
+    .subject-meta-block {
+        line-height: 1.45;
+    }
+
+    .subject-empty {
+        padding: 40px 18px;
+        text-align: center;
+        color: #778396;
+    }
+
+    .subject-footer {
+        padding: 10px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .subject-results {
+        min-height: 30px;
+        padding: 0 12px;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #d7dee8;
+        background: #fff;
+        color: #425168;
+        font-size: 0.92rem;
+    }
+
+    .subject-pagination {
+        display: inline-flex;
+        align-items: center;
+        gap: 0;
+        border: 1px solid #d7dee8;
+        background: #fff;
+    }
+
+    .subject-page-link,
+    .subject-page-current {
+        min-width: 36px;
+        height: 34px;
+        padding: 0 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-right: 1px solid #d7dee8;
+        color: #5a6778;
+        text-decoration: none;
+        background: #fff;
+    }
+
+    .subject-page-current {
+        background: #3c87c8;
+        color: #fff;
+    }
+
+    .subject-pagination > *:last-child {
+        border-right: 0;
+    }
+
+    @media (max-width: 1080px) {
+        .subject-filter-bar {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 720px) {
+        .subject-filter-bar {
+            grid-template-columns: 1fr;
+        }
+
+        .subject-footer {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="subject-page">
+    <div class="subject-breadcrumb">
+        <a href="{% url 'dashboard_home' %}">Asosiy</a><span>/</span><span>Fan ma'lumotlari</span>
+    </div>
+
+    <form method="get" class="subject-panel">
+        <div class="subject-filter-bar">
+            <label class="subject-filter">
+                <select name="year" onchange="this.form.submit()">
+                    <option value="">O'quv yilini tanlang</option>
+                    {% for year in year_options %}
+                    <option value="{{ year.id }}" {% if selected_year == year.id|stringformat:"s" %}selected{% endif %}>{{ year.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="subject-filter">
+                <select name="semester" onchange="this.form.submit()">
+                    <option value="">Semestrni tanlang</option>
+                    {% for semester in semester_options %}
+                    <option value="{{ semester.id }}" {% if selected_semester == semester.id|stringformat:"s" %}selected{% endif %}>{{ semester.number }}-semestr</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="subject-filter">
+                <select name="group" onchange="this.form.submit()">
+                    <option value="">Guruhni tanlang</option>
+                    {% for group in group_options %}
+                    <option value="{{ group.id }}" {% if selected_group == group.id|stringformat:"s" %}selected{% endif %}>{{ group.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <div class="subject-filter is-reset">
+                <select name="subject" onchange="this.form.submit()">
+                    <option value="">Fanlarni tanlang</option>
+                    {% for subject in subject_options %}
+                    <option value="{{ subject.id }}" {% if selected_subject == subject.id|stringformat:"s" %}selected{% endif %}>{{ subject.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="subject-table-wrap">
+            {% if subject_rows %}
+            <table class="subject-table">
+                <thead>
+                    <tr>
+                        <th class="subject-index-col">#</th>
+                        <th>Fanlar <i class="bi bi-chevron-up" style="font-size:0.78rem;"></i></th>
+                        <th>O'quv reja</th>
+                        <th>Ta'lim turi</th>
+                        <th>Semestr <i class="bi bi-chevron-up" style="font-size:0.78rem;"></i></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in subject_rows %}
+                    <tr>
+                        <td>{{ row.index }}</td>
+                        <td>
+                            <div class="subject-title">{{ row.subject_name }}</div>
+                        </td>
+                        <td>
+                            <div class="subject-meta-block">{{ row.curriculum_title }}</div>
+                            <div class="subject-subline">{{ row.faculty_name }}</div>
+                        </td>
+                        <td>
+                            <div class="subject-meta-block">{{ row.education_type }}</div>
+                            <div class="subject-subline">{{ row.grading_type }}</div>
+                        </td>
+                        <td>
+                            <div class="subject-meta-block">{{ row.semester_label }}</div>
+                            <div class="subject-subline">{{ row.academic_year }}</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="subject-empty">Fan ma'lumotlari topilmadi.</div>
+            {% endif %}
+        </div>
+    </form>
+
+    <div class="subject-footer">
+        <div class="subject-results">{{ results_label }}</div>
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div class="subject-pagination">
+            {% if page_obj.has_previous %}
+            <a class="subject-page-link" href="?year={{ selected_year }}&semester={{ selected_semester }}&group={{ selected_group }}&subject={{ selected_subject }}&page=1">First</a>
+            <a class="subject-page-link" href="?year={{ selected_year }}&semester={{ selected_semester }}&group={{ selected_group }}&subject={{ selected_subject }}&page={{ page_obj.previous_page_number }}">&laquo;</a>
+            {% endif %}
+            <span class="subject-page-current">{{ page_obj.number }}</span>
+            {% if page_obj.has_next %}
+            <a class="subject-page-link" href="?year={{ selected_year }}&semester={{ selected_semester }}&group={{ selected_group }}&subject={{ selected_subject }}&page={{ page_obj.next_page_number }}">&raquo;</a>
+            <a class="subject-page-link" href="?year={{ selected_year }}&semester={{ selected_semester }}&group={{ selected_group }}&subject={{ selected_subject }}&page={{ page_obj.paginator.num_pages }}">Last</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

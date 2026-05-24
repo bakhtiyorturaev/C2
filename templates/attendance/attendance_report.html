@@ -1,0 +1,30 @@
+{% extends "base/base.html" %}
+
+{% block title %}Davomat hisoboti | Mening universitetim{% endblock %}
+{% block page_title %}Davomat hisoboti{% endblock %}
+{% block breadcrumb %}Akademik{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-bar-chart text-primary me-2"></i> Davomat hisoboti</h1>
+    <p>Umumiy davomat holati bo'yicha qisqa ko'rsatkichlar.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-card-icon success"><i class="bi bi-check2"></i></div>
+        <div class="stat-card-label">Kelgan</div>
+        <div class="stat-card-value">{{ present_count|default:0 }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-icon danger"><i class="bi bi-x-lg"></i></div>
+        <div class="stat-card-label">Kelmagan</div>
+        <div class="stat-card-value">{{ absent_count|default:0 }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-icon accent"><i class="bi bi-clock"></i></div>
+        <div class="stat-card-label">Kechikkan</div>
+        <div class="stat-card-value">{{ late_count|default:0 }}</div>
+    </div>
+</div>
+{% endblock %}

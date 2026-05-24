@@ -1,0 +1,116 @@
+[2026-02-16 17:15:39,341] [INFO] audit | LOGIN SUCCESS | user_id=2
+[2026-02-16 17:19:43,338] [INFO] audit | LOGIN SUCCESS | user_id=2
+[2026-02-16 17:26:42,209] [INFO] audit | NOTIFICATION CREATED | user_id=3 | type=order
+[2026-02-16 17:26:42,210] [INFO] audit | ORDER CREATED | order_id=1 | student_id=3 | by=2
+[2026-02-16 17:27:56,768] [INFO] audit | LOGIN SUCCESS | user_id=3
+[2026-02-16 17:31:56,560] [INFO] audit | LOGIN SUCCESS | user_id=4
+[2026-02-21 17:01:06,423] [INFO] audit | LOGIN SUCCESS | user_id=2
+[2026-02-21 17:02:48,792] [INFO] audit | LOGIN SUCCESS | user_id=2
+[2026-02-21 17:08:07,976] [INFO] audit | LOGIN SUCCESS | user_id=2
+[2026-02-21 17:12:45,773] [INFO] audit | LOGIN SUCCESS | user_id=3
+[2026-02-21 17:13:36,081] [INFO] audit | LOGIN SUCCESS | user_id=3
+[2026-03-01 16:32:10,718] [INFO] audit | ENTRY | student_id=1
+[2026-03-01 16:32:10,999] [INFO] audit | ENTRY | student_id=2
+[2026-03-01 16:32:12,146] [INFO] audit | AUTO_EXIT | student_id=1 | entry_id=1
+[2026-03-01 16:32:12,147] [INFO] audit | ENTRY | student_id=1
+[2026-03-01 16:32:12,707] [INFO] audit | ENTRY | student_id=1
+[2026-03-01 16:32:12,708] [INFO] audit | EXIT | student_id=1
+[2026-03-01 16:32:56,841] [INFO] audit | ENTRY | student_id=1
+[2026-03-01 16:32:57,121] [INFO] audit | ENTRY | student_id=2
+[2026-03-01 16:32:58,277] [INFO] audit | AUTO_EXIT | student_id=1 | entry_id=1
+[2026-03-01 16:32:58,278] [INFO] audit | ENTRY | student_id=1
+[2026-03-01 16:32:58,846] [INFO] audit | ENTRY | student_id=1
+[2026-03-01 16:32:58,847] [INFO] audit | EXIT | student_id=1
+[2026-03-01 16:33:22,519] [INFO] audit | ENTRY | student_id=1
+[2026-03-01 16:33:22,812] [INFO] audit | ENTRY | student_id=2
+[2026-03-01 16:33:23,998] [INFO] audit | AUTO_EXIT | student_id=1 | entry_id=1
+[2026-03-01 16:33:23,999] [INFO] audit | ENTRY | student_id=1
+[2026-03-01 16:33:24,562] [INFO] audit | ENTRY | student_id=1
+[2026-03-01 16:33:24,564] [INFO] audit | EXIT | student_id=1
+[2026-03-01 17:03:27,955] [INFO] audit | NOTIFICATION CREATED | user_id=28 | type=warning
+[2026-03-01 17:03:27,956] [INFO] audit | NOTIFICATION CREATED | user_id=16 | type=warning
+[2026-03-01 17:03:27,956] [INFO] audit | NOTIFICATION CREATED | user_id=23 | type=warning
+[2026-03-01 17:03:27,957] [INFO] audit | NOTIFICATION CREATED | user_id=20 | type=warning
+[2026-03-01 17:03:27,957] [INFO] audit | NOTIFICATION CREATED | user_id=17 | type=warning
+[2026-03-01 17:03:27,957] [INFO] audit | NOTIFICATION CREATED | user_id=24 | type=warning
+[2026-03-01 17:03:27,958] [INFO] audit | NOTIFICATION CREATED | user_id=15 | type=warning
+[2026-03-01 17:03:27,958] [INFO] audit | NOTIFICATION CREATED | user_id=29 | type=warning
+[2026-03-01 17:03:27,969] [INFO] audit | NOTIFICATION CREATED | user_id=21 | type=order
+[2026-03-01 17:03:27,970] [INFO] audit | NOTIFICATION CREATED | user_id=21 | type=order
+[2026-03-01 17:03:27,970] [INFO] audit | NOTIFICATION CREATED | user_id=19 | type=order
+[2026-03-01 17:03:27,970] [INFO] audit | NOTIFICATION CREATED | user_id=16 | type=order
+[2026-03-01 17:03:27,971] [INFO] audit | NOTIFICATION CREATED | user_id=16 | type=order
+[2026-03-01 17:03:27,971] [INFO] audit | NOTIFICATION CREATED | user_id=24 | type=order
+[2026-03-01 17:03:27,972] [INFO] audit | NOTIFICATION CREATED | user_id=24 | type=order
+[2026-03-01 17:03:27,972] [INFO] audit | NOTIFICATION CREATED | user_id=26 | type=order
+[2026-03-01 17:03:27,972] [INFO] audit | NOTIFICATION CREATED | user_id=26 | type=order
+[2026-03-01 17:03:27,973] [INFO] audit | NOTIFICATION CREATED | user_id=29 | type=order
+[2026-03-01 17:03:27,973] [INFO] audit | NOTIFICATION CREATED | user_id=23 | type=order
+[2026-03-01 17:03:27,974] [INFO] audit | NOTIFICATION CREATED | user_id=23 | type=order
+[2026-03-01 17:03:27,974] [INFO] audit | NOTIFICATION CREATED | user_id=25 | type=order
+[2026-03-01 17:03:27,974] [INFO] audit | NOTIFICATION CREATED | user_id=25 | type=order
+[2026-03-01 17:03:27,975] [INFO] audit | NOTIFICATION CREATED | user_id=27 | type=order
+[2026-03-01 17:03:27,975] [INFO] audit | NOTIFICATION CREATED | user_id=20 | type=order
+[2026-03-01 17:06:06,537] [INFO] audit | LOGIN SUCCESS | user_id=15
+[2026-03-01 17:06:39,883] [INFO] audit | LOGIN SUCCESS | user_id=7
+[2026-03-01 17:08:35,385] [INFO] audit | LOGIN SUCCESS | user_id=6
+[2026-03-01 17:18:18,169] [INFO] audit | LOGIN SUCCESS | user_id=6
+[2026-03-01 17:21:44,548] [INFO] audit | LOGIN SUCCESS | user_id=6
+[2026-03-01 17:23:02,547] [INFO] audit | LOGIN SUCCESS | user_id=6
+[2026-03-01 17:25:36,955] [INFO] audit | LOGIN SUCCESS | user_id=6
+[2026-03-01 17:34:32,089] [INFO] audit | LOGIN SUCCESS | user_id=7
+[2026-03-01 17:35:32,214] [INFO] audit | LOGIN SUCCESS | user_id=8
+[2026-03-01 17:43:23,534] [INFO] audit | LOGIN SUCCESS | user_id=6
+[2026-03-07 04:17:47,752] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-03-07 04:18:28,220] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-03-07 05:00:10,384] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-03-07 05:03:35,319] [INFO] audit | NOTIFICATION CREATED | user_id=2 | type=appeal
+[2026-03-23 16:27:52,787] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-03-23 17:02:56,714] [INFO] audit | LOGIN SUCCESS | user_id=3
+[2026-03-23 17:09:10,624] [INFO] audit | LOGIN SUCCESS | user_id=3
+[2026-03-23 17:17:45,101] [INFO] audit | LOGIN SUCCESS | user_id=2
+[2026-03-23 19:02:48,816] [INFO] audit | NOTIFICATION CREATED | user_id=36 | type=appeal
+[2026-03-23 19:02:48,817] [INFO] audit | NOTIFICATION CREATED | user_id=36 | type=appeal
+[2026-03-23 19:02:48,818] [INFO] audit | NOTIFICATION CREATED | user_id=39 | type=appeal
+[2026-03-23 19:04:25,184] [INFO] audit | NOTIFICATION CREATED | user_id=36 | type=appeal
+[2026-03-23 19:04:25,185] [INFO] audit | NOTIFICATION CREATED | user_id=36 | type=appeal
+[2026-03-23 19:04:25,186] [INFO] audit | NOTIFICATION CREATED | user_id=39 | type=appeal
+[2026-03-23 19:04:48,082] [INFO] audit | NOTIFICATION CREATED | user_id=36 | type=appeal
+[2026-03-23 19:04:48,083] [INFO] audit | NOTIFICATION CREATED | user_id=36 | type=appeal
+[2026-03-23 19:04:48,084] [INFO] audit | NOTIFICATION CREATED | user_id=39 | type=appeal
+[2026-03-23 19:18:21,726] [INFO] audit | NOTIFICATION CREATED | user_id=50 | type=appeal
+[2026-03-23 19:18:21,728] [INFO] audit | NOTIFICATION CREATED | user_id=50 | type=appeal
+[2026-03-23 19:18:21,729] [INFO] audit | NOTIFICATION CREATED | user_id=53 | type=appeal
+[2026-03-29 09:32:35,156] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-03-29 09:36:25,919] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-03-29 09:44:14,065] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-03-29 13:41:35,120] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-04 15:50:30,659] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-10 16:01:47,430] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-10 16:39:29,522] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-10 17:27:27,565] [INFO] audit | LOGIN SUCCESS | user_id=58
+[2026-04-13 17:41:51,156] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-13 17:43:22,881] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-13 17:45:27,399] [INFO] audit | LOGIN SUCCESS | user_id=58
+[2026-04-15 15:00:36,756] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-15 15:01:25,719] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-15 15:02:59,796] [INFO] audit | LOGIN SUCCESS | user_id=58
+[2026-04-15 17:26:05,913] [INFO] audit | LOGIN SUCCESS | user_id=54
+[2026-04-17 14:02:23,179] [INFO] audit | LOGIN SUCCESS | user_id=54
+[2026-04-20 14:23:31,261] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-21 14:18:23,459] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-21 14:47:51,256] [INFO] audit | LOGIN SUCCESS | user_id=14
+[2026-04-21 15:07:05,543] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-21 15:13:30,263] [INFO] audit | LOGIN SUCCESS | user_id=23
+[2026-04-21 15:17:36,350] [INFO] audit | LOGIN SUCCESS | user_id=17
+[2026-04-21 15:22:41,851] [INFO] audit | LOGIN SUCCESS | user_id=23
+[2026-04-23 17:38:00,038] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-23 17:42:37,665] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-04-23 17:43:36,760] [INFO] audit | LOGIN SUCCESS | user_id=23
+[2026-04-23 17:55:55,946] [INFO] audit | LOGIN SUCCESS | user_id=17
+[2026-05-11 10:08:10,352] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-05-11 10:11:46,996] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-05-11 10:13:53,828] [INFO] audit | LOGIN SUCCESS | user_id=17
+[2026-05-24 18:27:12,861] [INFO] audit | LOGIN SUCCESS | user_id=1
+[2026-05-24 18:29:14,208] [INFO] audit | LOGIN SUCCESS | user_id=17
+[2026-05-24 18:33:05,686] [INFO] audit | LOGIN SUCCESS | user_id=23

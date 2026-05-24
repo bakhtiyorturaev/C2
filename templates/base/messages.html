@@ -1,0 +1,13 @@
+{% if messages %}
+<div style="padding: 0 1.5rem; margin-top: 0.75rem;">
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}"
+        role="alert" id="alert-{{ forloop.counter }}">
+        <i
+            class="bi bi-{% if message.tags == 'error' %}x-circle-fill{% elif message.tags == 'success' %}check-circle-fill{% elif message.tags == 'warning' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %}"></i>
+        <span>{{ message }}</span>
+        <button class="alert-close" onclick="this.parentElement.remove()" aria-label="Yopish">×</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

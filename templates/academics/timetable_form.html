@@ -1,0 +1,401 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ form_title|default:"Jadval formasi" }} | Mening universitetim{% endblock %}
+{% block page_title %}{{ form_title|default:"Jadval formasi" }}{% endblock %}
+
+{% block content %}
+<style>
+    .timetable-form-shell {
+        max-width: 860px;
+        margin: 0 auto;
+        display: grid;
+        gap: 18px;
+    }
+
+    .timetable-form-topbar,
+    .timetable-form-card {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .timetable-form-topbar {
+        padding: 18px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .timetable-form-kicker {
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--primary-strong);
+    }
+
+    .timetable-form-title {
+        margin-top: 4px;
+        font-family: 'Manrope', sans-serif;
+        font-size: 1.35rem;
+        font-weight: 800;
+    }
+
+    .timetable-form-sub {
+        margin-top: 4px;
+        color: var(--text-soft);
+        font-size: 0.92rem;
+    }
+
+    .timetable-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+        font-weight: 700;
+    }
+
+    .timetable-form-card {
+        overflow: hidden;
+    }
+
+    .timetable-form-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .timetable-form-grid {
+        padding: 22px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .timetable-form-errors {
+        margin: 18px 22px 0;
+        padding: 14px 16px;
+        border-radius: 16px;
+        border: 1px solid rgba(182, 68, 68, 0.18);
+        background: rgba(182, 68, 68, 0.08);
+        color: var(--danger);
+    }
+
+    .timetable-form-errors ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .timetable-form-field label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--text-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .timetable-form-field input,
+    .timetable-form-field select,
+    .timetable-form-field textarea {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border-strong);
+        background: #fff;
+        color: var(--text);
+    }
+
+    .timetable-autocomplete {
+        position: relative;
+    }
+
+    .timetable-autocomplete-input {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border-strong);
+        background: #fff;
+        color: var(--text);
+    }
+
+    .timetable-autocomplete-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        right: 0;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: var(--shadow-md);
+        padding: 8px;
+        display: none;
+        z-index: 20;
+        max-height: 260px;
+        overflow-y: auto;
+    }
+
+    .timetable-autocomplete.is-open .timetable-autocomplete-dropdown {
+        display: block;
+    }
+
+    .timetable-autocomplete-option,
+    .timetable-autocomplete-empty {
+        width: 100%;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        text-align: left;
+    }
+
+    .timetable-autocomplete-option:hover,
+    .timetable-autocomplete-option.is-active {
+        background: rgba(14, 116, 144, 0.08);
+    }
+
+    .timetable-autocomplete-empty {
+        color: var(--text-soft);
+        font-size: 0.9rem;
+    }
+
+    .timetable-form-field .errorlist {
+        margin: 8px 0 0;
+        padding: 0;
+        list-style: none;
+        color: var(--danger);
+        font-size: 0.84rem;
+    }
+
+    .timetable-form-field.wide {
+        grid-column: 1 / -1;
+    }
+
+    .timetable-form-footer {
+        padding: 18px 22px 22px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+        .timetable-form-topbar,
+        .timetable-form-footer {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .timetable-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .timetable-form-field.wide {
+            grid-column: auto;
+        }
+    }
+</style>
+
+<section class="timetable-form-shell">
+    <div class="timetable-form-topbar">
+        <div>
+            <div class="timetable-form-kicker">Admin Timetable</div>
+            <div class="timetable-form-title">{{ form_title|default:"Jadval ma'lumotlari" }}</div>
+            <div class="timetable-form-sub">Jadval yozuvini aniq maydonlar bilan boshqaring va o‘zgarishdan keyin avvalgi ro‘yxatga qayting.</div>
+        </div>
+        <a href="{{ next_url|default:'/' }}" class="timetable-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Orqaga
+        </a>
+    </div>
+
+    <div class="timetable-form-card">
+        <div class="timetable-form-header">
+            <span class="card-header-title">{{ form_title|default:"Jadval ma'lumotlari" }}</span>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+            {% if form.non_field_errors %}
+            <div class="timetable-form-errors">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+            <div class="timetable-form-grid">
+                {% for field in form %}
+                <div class="timetable-form-field {% if field.name == 'room' %}wide{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% if field.name in form.autocomplete_field_names %}
+                    <div
+                        class="timetable-autocomplete"
+                        data-autocomplete
+                        data-field-name="{{ field.name }}"
+                        data-endpoint="{% url 'timetable_autocomplete' field.name %}"
+                    >
+                        {{ field }}
+                        <input
+                            type="text"
+                            class="timetable-autocomplete-input"
+                            value="{{ field.field.initial_label }}"
+                            placeholder="{{ field.label }}"
+                            autocomplete="off"
+                        >
+                        <div class="timetable-autocomplete-dropdown"></div>
+                    </div>
+                    {{ field.errors }}
+                    {% else %}
+                    {{ field }}
+                    {{ field.errors }}
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="timetable-form-footer">
+                <a href="{{ next_url|default:'/' }}" class="btn btn-secondary">Bekor qilish</a>
+                <button type="submit" class="btn btn-primary">{{ submit_label|default:"Saqlash" }}</button>
+            </div>
+        </form>
+    </div>
+</section>
+<script>
+(() => {
+  const components = document.querySelectorAll('[data-autocomplete]');
+
+  const getParams = () => ({
+    group: document.querySelector('input[name="group"]')?.value || '',
+    subject: document.querySelector('input[name="subject"]')?.value || '',
+    teacher: document.querySelector('input[name="teacher"]')?.value || '',
+    semester: document.querySelector('input[name="semester"]')?.value || '',
+  });
+
+  const closeAll = (except = null) => {
+    components.forEach((component) => {
+      if (component !== except) {
+        component.classList.remove('is-open');
+      }
+    });
+  };
+
+  components.forEach((component) => {
+    const hiddenInput = component.querySelector('input[type="hidden"]');
+    const textInput = component.querySelector('.timetable-autocomplete-input');
+    const dropdown = component.querySelector('.timetable-autocomplete-dropdown');
+    const endpoint = component.dataset.endpoint;
+    const fieldName = component.dataset.fieldName;
+    let activeIndex = -1;
+    let results = [];
+    let debounceTimer = null;
+
+    const renderOptions = (items) => {
+      results = items;
+      activeIndex = -1;
+      dropdown.innerHTML = '';
+
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'timetable-autocomplete-empty';
+        empty.textContent = "Mos natija topilmadi";
+        dropdown.appendChild(empty);
+        component.classList.add('is-open');
+        return;
+      }
+
+      items.forEach((item, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'timetable-autocomplete-option';
+        button.textContent = item.label;
+        button.addEventListener('click', () => {
+          hiddenInput.value = item.id;
+          textInput.value = item.label;
+          closeAll();
+          if (fieldName === 'group') {
+            const subjectInput = document.querySelector('input[name="subject"]');
+            const subjectText = document.querySelector('[data-field-name="subject"] .timetable-autocomplete-input');
+            const teacherInput = document.querySelector('input[name="teacher"]');
+            const teacherText = document.querySelector('[data-field-name="teacher"] .timetable-autocomplete-input');
+            if (subjectInput) subjectInput.value = '';
+            if (subjectText) subjectText.value = '';
+            if (teacherInput) teacherInput.value = '';
+            if (teacherText) teacherText.value = '';
+          }
+          if (fieldName === 'subject') {
+            const teacherInput = document.querySelector('input[name="teacher"]');
+            const teacherText = document.querySelector('[data-field-name="teacher"] .timetable-autocomplete-input');
+            if (teacherInput) teacherInput.value = '';
+            if (teacherText) teacherText.value = '';
+          }
+        });
+        dropdown.appendChild(button);
+      });
+
+      component.classList.add('is-open');
+    };
+
+    const loadOptions = async (query = '') => {
+      const params = new URLSearchParams({ q: query });
+      const related = getParams();
+      Object.entries(related).forEach(([key, value]) => {
+        if (key !== fieldName && value) {
+          params.set(key, value);
+        }
+      });
+
+      const response = await fetch(`${endpoint}?${params.toString()}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      });
+      const data = await response.json();
+      renderOptions(data.results || []);
+    };
+
+    textInput.addEventListener('focus', () => {
+      closeAll(component);
+      loadOptions(textInput.value.trim());
+    });
+
+    textInput.addEventListener('input', () => {
+      hiddenInput.value = '';
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        loadOptions(textInput.value.trim());
+      }, 180);
+    });
+
+    textInput.addEventListener('keydown', (event) => {
+      const options = [...dropdown.querySelectorAll('.timetable-autocomplete-option')];
+      if (!options.length) return;
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        activeIndex = Math.min(activeIndex + 1, options.length - 1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        activeIndex = Math.max(activeIndex - 1, 0);
+      } else if (event.key === 'Enter' && activeIndex >= 0) {
+        event.preventDefault();
+        options[activeIndex].click();
+      } else if (event.key === 'Escape') {
+        component.classList.remove('is-open');
+      }
+
+      options.forEach((option, index) => {
+        option.classList.toggle('is-active', index === activeIndex);
+      });
+    });
+  });
+
+  document.addEventListener('click', (event) => {
+    const inside = event.target.closest('[data-autocomplete]');
+    closeAll(inside);
+  });
+})();
+</script>
+{% endblock %}

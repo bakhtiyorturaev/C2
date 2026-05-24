@@ -1,0 +1,71 @@
+{% extends "base/base.html" %}
+
+{% block title %}Davomat jurnali | Mening universitetim{% endblock %}
+{% block page_title %}Davomat jurnali{% endblock %}
+{% block breadcrumb %}Akademik{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-journal-check text-primary me-2"></i> {{ journal_info.subject_name }}</h1>
+    <p>{{ journal_info.group_name }} · {{ journal_info.lesson_kind }} · {{ journal_info.academic_year }} · {{ journal_info.semester_label }}</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-header-title">
+            <span class="icon"><i class="bi bi-calendar-check"></i></span>
+            Oxirgi darslar davomat jurnali
+        </span>
+        {% if editable_date %}
+            <a class="badge badge-emerald" href="{% url 'timetable_attendance_mark' journal_timetable.pk %}?date={{ editable_date|date:'Y-m-d' }}">Bugungi davomatni belgilash</a>
+        {% endif %}
+    </div>
+
+    {% if journal_students %}
+    <div class="table-scroll">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th class="table-leading-cell">Talaba</th>
+                    <th>ID</th>
+                    {% for date_item in journal_dates %}
+                        <th>{{ date_item|date:"d.m" }}</th>
+                    {% endfor %}
+                    <th>Sababli</th>
+                    <th>Sababsiz</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in journal_students %}
+                <tr>
+                    <td>{{ student.index }}</td>
+                    <td class="table-leading-cell"><strong>{{ student.name }}</strong></td>
+                    <td>{{ student.student_id }}</td>
+                    {% for status in student.statuses %}
+                    <td>
+                        {% if status.status == "present" %}
+                            <span class="badge badge-emerald">Bor</span>
+                        {% elif status.status == "absent" %}
+                            <span class="badge badge-rose">Yo'q</span>
+                        {% else %}
+                            <span class="badge badge-gray">—</span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                    <td>{{ student.excused_hours }} soat</td>
+                    <td>{{ student.unexcused_hours }} soat</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-people text-muted"></i></div>
+        <h3>Talabalar topilmadi</h3>
+        <p>Ushbu guruhda davomat ko'rsatish uchun talaba mavjud emas.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

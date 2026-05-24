@@ -1,0 +1,603 @@
+{% extends "base/base.html" %}
+
+{% block title %}Dashboard | Mening universitetim{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Asosiy{% endblock %}
+
+{% block content %}
+<style>
+    .student-hemis-shell {
+        display: grid;
+        gap: 18px;
+    }
+
+    .student-hemis-breadcrumb {
+        color: #8b96a7;
+        font-size: 0.86rem;
+    }
+
+    .student-hemis-breadcrumb a {
+        color: #687588;
+        text-decoration: none;
+    }
+
+    .student-hemis-breadcrumb span {
+        margin: 0 8px;
+        color: #c1c8d3;
+    }
+
+    .student-hemis-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .student-hemis-title {
+        margin: 0;
+        color: #16263d;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .student-hemis-context {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .student-hemis-chip {
+        min-height: 34px;
+        padding: 0 12px;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #d8e0ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #536173;
+        font-size: 0.92rem;
+    }
+
+    .student-hemis-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        align-items: start;
+    }
+
+    .student-panel {
+        min-height: 498px;
+        background: #fff;
+        border: 1px solid #e4ebf2;
+        border-radius: 14px;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .student-panel-header {
+        padding: 14px 16px 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .student-panel-title {
+        color: #17263d;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .student-panel-subtitle {
+        margin-top: 4px;
+        color: #8a95a5;
+        font-size: 0.92rem;
+    }
+
+    .student-panel-tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .student-panel-tool,
+    .student-panel-tag,
+    .student-panel-select {
+        min-height: 32px;
+        padding: 0 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #d8e0ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #687588;
+        font-size: 0.9rem;
+    }
+
+    .student-panel-select {
+        min-width: 104px;
+        appearance: none;
+        padding-right: 32px;
+    }
+
+    .student-panel-select-wrap {
+        position: relative;
+    }
+
+    .student-panel-select-wrap::after {
+        content: "";
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid #8c96a4;
+        transform: translateY(-25%);
+        pointer-events: none;
+    }
+
+    .student-panel-body {
+        padding: 14px 16px 18px;
+    }
+
+    .student-empty {
+        min-height: 390px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: #6d7786;
+    }
+
+    .student-empty-figure {
+        width: 148px;
+        height: 148px;
+        margin: 0 auto 18px;
+        border-radius: 44px;
+        background: linear-gradient(180deg, #eef6ff 0%, #f7fbff 100%);
+        color: #86a6c5;
+        display: grid;
+        place-items: center;
+        font-size: 4rem;
+    }
+
+    .student-empty-text {
+        color: #24364d;
+        font-size: 0.98rem;
+    }
+
+    .student-schedule-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .student-schedule-item {
+        padding: 12px 12px;
+        border: 1px solid #edf2f7;
+        border-radius: 12px;
+        background: #fafcff;
+    }
+
+    .student-schedule-time {
+        color: #2c6fda;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .student-schedule-title {
+        margin-top: 5px;
+        color: #18273d;
+        font-size: 0.96rem;
+        font-weight: 700;
+    }
+
+    .student-schedule-meta {
+        margin-top: 4px;
+        color: #7c8898;
+        font-size: 0.88rem;
+        line-height: 1.4;
+    }
+
+    .student-attendance-range {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+        color: #7f8998;
+        font-size: 0.92rem;
+    }
+
+    .student-attendance-bars {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 18px;
+        align-items: end;
+    }
+
+    .student-attendance-col {
+        text-align: center;
+    }
+
+    .student-attendance-bar-shell {
+        height: 170px;
+        padding: 10px;
+        border-radius: 12px;
+        background: #f5f7fa;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .student-attendance-bar {
+        width: 100%;
+        max-width: 28px;
+        min-height: 6px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #fe7ca5 0%, #7d47f6 100%);
+        opacity: 0.22;
+    }
+
+    .student-attendance-col.is-active .student-attendance-day {
+        color: #ff2b93;
+        font-weight: 700;
+    }
+
+    .student-attendance-day {
+        margin-top: 10px;
+        color: #6f7b8a;
+        font-size: 0.86rem;
+    }
+
+    .student-attendance-total {
+        margin-top: 18px;
+        color: #6d28d9;
+        font-size: 2.15rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .student-attendance-total span {
+        font-size: 0.9rem;
+    }
+
+    .student-attendance-note {
+        margin-top: 8px;
+        color: #8a95a5;
+        font-size: 0.92rem;
+        line-height: 1.45;
+    }
+
+    .student-gpa-board {
+        background: #fff;
+        border: 1px solid #e4ebf2;
+        border-radius: 14px;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .student-gpa-header {
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid #edf2f7;
+    }
+
+    .student-gpa-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .student-gpa-title {
+        color: #17263d;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .student-gpa-badge {
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: #effce8;
+        color: #35a100;
+        font-size: 0.92rem;
+        font-weight: 700;
+    }
+
+    .student-gpa-list {
+        padding: 8px 16px 16px;
+        display: grid;
+        gap: 10px;
+    }
+
+    .student-gpa-item {
+        border: 1px solid #e8edf3;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .student-gpa-item[open] {
+        background: #fff;
+    }
+
+    .student-gpa-summary {
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .student-gpa-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .student-gpa-summary-title {
+        color: #17263d;
+        font-weight: 700;
+    }
+
+    .student-gpa-summary-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #7d8795;
+    }
+
+    .student-gpa-score {
+        padding: 2px 10px;
+        border-radius: 8px;
+        background: #f5fde9;
+        color: #35a100;
+        font-weight: 700;
+    }
+
+    .student-gpa-content {
+        padding: 0 16px 16px;
+        border-top: 1px solid #edf2f7;
+    }
+
+    .student-gpa-row {
+        padding: 10px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid #f1f4f8;
+    }
+
+    .student-gpa-row:last-child {
+        border-bottom: 0;
+    }
+
+    .student-gpa-label {
+        color: #24364d;
+        font-size: 0.96rem;
+    }
+
+    .student-gpa-value {
+        color: #f59e0b;
+        font-weight: 700;
+    }
+
+    .student-gpa-value.is-primary {
+        color: #6d28d9;
+    }
+
+    .student-gpa-value.is-success {
+        color: #35a100;
+    }
+
+    @media (max-width: 1320px) {
+        .student-hemis-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 860px) {
+        .student-hemis-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .student-panel {
+            min-height: auto;
+        }
+
+        .student-empty {
+            min-height: 300px;
+        }
+    }
+</style>
+
+<div class="student-hemis-shell">
+    <div class="student-hemis-breadcrumb">
+        <a href="{% url 'dashboard_home' %}">Asosiy</a><span>/</span><span>Dashboard</span>
+    </div>
+
+    <div class="student-hemis-header">
+        <h1 class="student-hemis-title">Dashboard</h1>
+        <div class="student-hemis-context">
+            <div class="student-hemis-chip">{{ current_semester_label }}</div>
+            <div class="student-hemis-chip">{{ current_group_label }}</div>
+        </div>
+    </div>
+
+    <section class="student-hemis-grid">
+        <article class="student-panel">
+            <div class="student-panel-header">
+                <div>
+                    <div class="student-panel-title">Topshiriqlar</div>
+                </div>
+                <div class="student-panel-tools">
+                    <span class="student-panel-tool"><i class="bi bi-arrow-right-circle"></i></span>
+                </div>
+            </div>
+            <div class="student-panel-body">
+                <div class="student-empty">
+                    <div>
+                        <div class="student-empty-figure"><i class="bi bi-backpack2"></i></div>
+                        <div class="student-empty-text">Topshiriq hozircha yo'q</div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="student-panel">
+            <div class="student-panel-header">
+                <div>
+                    <div class="student-panel-title">Dars jadvali</div>
+                    <div class="student-panel-subtitle">{{ today_date_label }} - {{ today_label }}</div>
+                </div>
+                <div class="student-panel-tools">
+                    <span class="student-panel-tool"><i class="bi bi-chevron-left"></i></span>
+                    <span class="student-panel-tool"><i class="bi bi-chevron-right"></i></span>
+                </div>
+            </div>
+            <div class="student-panel-body">
+                {% if today_lessons %}
+                <div class="student-schedule-list">
+                    {% for lesson in today_lessons %}
+                    <div class="student-schedule-item">
+                        <div class="student-schedule-time">{{ lesson.get_pair_display }}</div>
+                        <div class="student-schedule-title">{{ lesson.subject.name }}</div>
+                        <div class="student-schedule-meta">
+                            {{ lesson.teacher.user.get_full_name|default:lesson.teacher.user.username }}
+                            {% if lesson.room %} · {{ lesson.room }}-xona{% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="student-empty">
+                    <div>
+                        <div class="student-empty-figure"><i class="bi bi-calendar2-week"></i></div>
+                        <div class="student-empty-text">Ushbu sanada darslar mavjud emas</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+
+        <article class="student-panel">
+            <div class="student-panel-header">
+                <div>
+                    <div class="student-panel-title">O'zlashtirish</div>
+                </div>
+                <div class="student-panel-tools">
+                    <span class="student-panel-tag">{{ current_semester_label }}</span>
+                </div>
+            </div>
+            <div class="student-panel-body">
+                {% if gpa_history %}
+                <div class="student-empty">
+                    <div>
+                        <div class="student-empty-figure"><i class="bi bi-journal-check"></i></div>
+                        <div class="student-empty-text">Joriy o'zlashtirish ma'lumotlari GPA blokida ko'rsatilgan</div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="student-empty">
+                    <div>
+                        <div class="student-empty-figure"><i class="bi bi-journal-x"></i></div>
+                        <div class="student-empty-text">O'zlashtirish ma'lumotlari topilmadi</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+
+        <article class="student-panel">
+            <div class="student-panel-header">
+                <div>
+                    <div class="student-panel-title">Davomat</div>
+                </div>
+                <div class="student-panel-tools">
+                    <form method="get">
+                        <div class="student-panel-select-wrap">
+                            <select class="student-panel-select" name="attendance_view" onchange="this.form.submit()">
+                                <option value="month" {% if selected_attendance_view == "month" %}selected{% endif %}>Oy</option>
+                                <option value="week" {% if selected_attendance_view == "week" %}selected{% endif %}>Hafta</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="student-panel-body">
+                <div class="student-attendance-range">{{ attendance_range_label }}</div>
+                <div class="student-attendance-bars">
+                    {% for item in attendance_periods %}
+                    <div class="student-attendance-col {% if item.is_current_period %}is-active{% endif %}">
+                        <div class="student-attendance-bar-shell">
+                            <div class="student-attendance-bar" style="height:{% if item.bar_percent %}{{ item.bar_percent }}%{% else %}6px{% endif %};"></div>
+                        </div>
+                        <div class="student-attendance-day">{{ item.label }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="student-attendance-total">{{ attendance_total_hours }} <span>soat</span></div>
+                <div class="student-attendance-note">{{ attendance_total_label }}</div>
+            </div>
+        </article>
+    </section>
+
+    <section class="student-gpa-board">
+        <div class="student-gpa-header">
+            <div class="student-gpa-title-row">
+                <div class="student-gpa-title">GPA</div>
+                <div class="student-gpa-badge">{{ overall_gpa|floatformat:2 }} / 5</div>
+            </div>
+            <div class="student-panel-tools">
+                <span class="student-panel-tool"><i class="bi bi-grid-3x3-gap"></i></span>
+            </div>
+        </div>
+
+        <div class="student-gpa-list">
+            {% for item in gpa_history %}
+            <details class="student-gpa-item" {% if forloop.first %}open{% endif %}>
+                <summary class="student-gpa-summary">
+                    <div class="student-gpa-summary-title">{{ item.year }} | {{ item.course }}-kurs</div>
+                    <div class="student-gpa-summary-right">
+                        <span class="student-gpa-score">{{ item.gpa|floatformat:2 }}</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </div>
+                </summary>
+                <div class="student-gpa-content">
+                    <div class="student-gpa-row">
+                        <div class="student-gpa-label">Kredit</div>
+                        <div class="student-gpa-value">{{ item.credits|floatformat:1 }}</div>
+                    </div>
+                    <div class="student-gpa-row">
+                        <div class="student-gpa-label">Qarz</div>
+                        <div class="student-gpa-value">{{ item.debt_count }} / {{ item.debt_credits|floatformat:0 }}</div>
+                    </div>
+                    <div class="student-gpa-row">
+                        <div class="student-gpa-label">GPA usuli</div>
+                        <div class="student-gpa-value is-primary">Umumiy GPA</div>
+                    </div>
+                    <div class="student-gpa-row">
+                        <div class="student-gpa-label">GPA</div>
+                        <div class="student-gpa-value is-success">{{ item.gpa|floatformat:2 }} / 5</div>
+                    </div>
+                </div>
+            </details>
+            {% empty %}
+            <div class="student-empty">
+                <div>
+                    <div class="student-empty-figure"><i class="bi bi-calculator"></i></div>
+                    <div class="student-empty-text">Hozircha GPA tarixi mavjud emas</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

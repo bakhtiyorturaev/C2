@@ -1,0 +1,278 @@
+{% extends "base/base.html" %}
+
+{% block title %}Fanlar | Mening universitetim{% endblock %}
+{% block page_title %}Fanlar{% endblock %}
+{% block breadcrumb %}Akademik{% endblock %}
+
+{% block content %}
+<style>
+    .student-subject-shell {
+        display: grid;
+        gap: 18px;
+    }
+
+    .student-subject-toolbar,
+    .student-subject-card {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .student-subject-toolbar {
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .student-subject-toolbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .student-subject-semester {
+        min-width: 180px;
+        min-height: 38px;
+        padding: 8px 36px 8px 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        background: #fff;
+        font-size: 0.95rem;
+    }
+
+    .student-subject-group {
+        color: var(--text-soft);
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .student-subject-breadcrumb {
+        color: #8b96a7;
+        font-size: 0.88rem;
+    }
+
+    .student-subject-breadcrumb a {
+        color: #687588;
+        text-decoration: none;
+    }
+
+    .student-subject-breadcrumb span {
+        margin: 0 8px;
+        color: #c1c8d3;
+    }
+
+    .student-subject-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .student-subject-title {
+        margin: 0;
+        font-family: 'Manrope', sans-serif;
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        color: #16263d;
+    }
+
+    .student-subject-recommend {
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: #3b4a60;
+        font-weight: 700;
+    }
+
+    .student-subject-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .student-subject-card {
+        padding: 18px 18px 16px;
+        display: grid;
+        gap: 12px;
+    }
+
+    .student-subject-card-title {
+        font-family: 'Manrope', sans-serif;
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1.35;
+        color: #16263d;
+    }
+
+    .student-subject-card-meta {
+        color: #6b7280;
+        font-size: 0.9rem;
+    }
+
+    .student-subject-card-meta span + span::before {
+        content: "|";
+        margin: 0 8px;
+        color: #c2c9d3;
+    }
+
+    .student-subject-stats {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 14px;
+    }
+
+    .student-subject-assignments,
+    .student-subject-resources {
+        display: grid;
+        gap: 2px;
+    }
+
+    .student-subject-assignments strong,
+    .student-subject-resources strong {
+        color: #2563eb;
+        font-family: 'Manrope', sans-serif;
+        font-size: 1.1rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .student-subject-assignments span,
+    .student-subject-resources span {
+        color: #2563eb;
+        font-size: 0.88rem;
+    }
+
+    .student-subject-progress {
+        display: grid;
+        gap: 8px;
+    }
+
+    .student-subject-progress-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        color: #1f2937;
+        font-weight: 700;
+    }
+
+    .student-subject-progress-bar {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: #eef2f6;
+        overflow: hidden;
+    }
+
+    .student-subject-progress-fill {
+        width: var(--progress, 0%);
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    }
+
+    .student-subject-semester-note {
+        color: #94a3b8;
+        font-size: 0.84rem;
+        font-weight: 600;
+    }
+
+    .student-subject-empty {
+        padding: 44px 20px;
+        text-align: center;
+        color: var(--text-soft);
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    @media (max-width: 1180px) {
+        .student-subject-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 760px) {
+        .student-subject-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="student-subject-shell">
+    <div class="student-subject-toolbar">
+        <div class="student-subject-toolbar-left">
+            <form method="get">
+                <select name="semester" class="student-subject-semester" onchange="this.form.submit()">
+                    {% for semester in semester_options %}
+                    <option value="{{ semester.id }}" {% if selected_semester == semester.id|stringformat:"s" %}selected{% endif %}>
+                        {{ semester.number }}-semestr
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
+            <div class="student-subject-group">{{ student_group_label }}</div>
+        </div>
+    </div>
+
+    <div class="student-subject-breadcrumb">
+        <a href="{% url 'dashboard_home' %}">Asosiy</a><span>/</span><a href="{% url 'student_dashboard' %}">Dashboard</a><span>/</span><span>subjects</span>
+    </div>
+
+    <div class="student-subject-head">
+        <h1 class="student-subject-title">Fanlar</h1>
+        <button type="button" class="student-subject-recommend">Tavsiyaviy kurslar</button>
+    </div>
+
+    {% if subject_cards %}
+    <div class="student-subject-grid">
+        {% for card in subject_cards %}
+        <article class="student-subject-card">
+            <div>
+                <div class="student-subject-card-title">{{ card.subject_name }}</div>
+                <div class="student-subject-card-meta">
+                    <span>{{ card.type_label }}</span>
+                    <span>{{ card.total_hours }} soat</span>
+                    <span>{{ card.credits_label }} kredit</span>
+                </div>
+            </div>
+
+            <div class="student-subject-stats">
+                <div class="student-subject-assignments">
+                    <strong>{{ card.assignments_label }}</strong>
+                    <span>Topshiriqlar</span>
+                </div>
+                <div class="student-subject-resources">
+                    <strong>{{ card.resources_count }}</strong>
+                    <span>Resurslar</span>
+                </div>
+            </div>
+
+            <div class="student-subject-progress">
+                <div class="student-subject-progress-row">
+                    <span class="student-subject-semester-note">{{ card.semester_label }} · {{ card.academic_year }}</span>
+                    <span>{{ card.progress_score }} / 100</span>
+                </div>
+                <div class="student-subject-progress-bar">
+                    <div class="student-subject-progress-fill" style="--progress: {{ card.progress_score }}%;"></div>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="student-subject-empty">Tanlangan semestr uchun fanlar topilmadi.</div>
+    {% endif %}
+</section>
+{% endblock %}

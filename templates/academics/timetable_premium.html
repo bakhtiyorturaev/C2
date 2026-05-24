@@ -1,0 +1,636 @@
+{% extends "base/base.html" %}
+{% load academics_extras %}
+{% block title %}Admin Jadval | Mening universitetim{% endblock %}
+{% block page_title %}Admin Jadval Markazi{% endblock %}
+{% block breadcrumb %}Jadval{% endblock %}
+
+{% block content %}
+<style>
+    .admin-timetable-page {
+        display: grid;
+        gap: 18px;
+    }
+
+    .admin-hero-main,
+    .admin-hero-side,
+    .admin-filters,
+    .admin-grid-card,
+    .admin-list-card {
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .admin-filters {
+        padding: 18px;
+    }
+
+    .admin-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 20px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .admin-toolbar-copy {
+        display: grid;
+        gap: 4px;
+    }
+
+    .admin-toolbar-kicker {
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--primary-strong);
+    }
+
+    .admin-toolbar-title {
+        font-family: 'Manrope', sans-serif;
+        font-size: 1.3rem;
+        font-weight: 800;
+    }
+
+    .admin-toolbar-sub {
+        color: var(--text-soft);
+        font-size: 0.9rem;
+    }
+
+    .admin-filters form {
+        display: grid;
+        grid-template-columns: 1.15fr 0.9fr 1.2fr auto auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .admin-field label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.84rem;
+        color: #8b96a7;
+    }
+
+    .admin-field select,
+    .admin-field input {
+        width: 100%;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 0;
+        border: 1px solid #cfd7e2;
+        background: #fff;
+        color: #49586b;
+        font-size: 0.93rem;
+    }
+
+    .admin-field.is-select {
+        position: relative;
+    }
+
+    .admin-field.is-select select {
+        padding-right: 34px;
+        appearance: none;
+    }
+
+    .admin-field.is-select::after {
+        content: "";
+        position: absolute;
+        right: 12px;
+        top: calc(50% + 8px);
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid #8c96a4;
+        transform: translateY(-30%);
+        pointer-events: none;
+    }
+
+    .admin-btn {
+        height: 36px;
+        padding: 0 18px;
+        border-radius: 0;
+        font-weight: 700;
+    }
+
+    .admin-btn-primary {
+        background: var(--primary);
+        color: #fff;
+    }
+
+    .admin-btn-light {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+
+    .admin-grid-card,
+    .admin-list-card {
+        overflow: hidden;
+    }
+
+    .admin-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .admin-grid-lesson-actions {
+        display: flex;
+        flex-direction: row;
+        gap: 6px;
+        align-items: center;
+        flex-shrink: 0;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-4px);
+        transition: opacity 160ms ease, transform 160ms ease, visibility 160ms ease;
+    }
+
+    .section-head {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+    }
+
+    .section-title {
+        font-family: 'Manrope', sans-serif;
+        font-size: 1.1rem;
+        font-weight: 800;
+    }
+
+    .section-sub {
+        margin-top: 4px;
+        color: var(--text-soft);
+        font-size: 0.9rem;
+    }
+
+    .week-badge {
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: rgba(21, 127, 92, 0.10);
+        color: var(--success);
+        font-weight: 800;
+    }
+
+    .admin-grid-scroll {
+        overflow-x: auto;
+        padding: 0 0 6px;
+    }
+
+    .admin-grid {
+        min-width: 1180px;
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    .admin-grid th,
+    .admin-grid td {
+        border: 1px solid #e8ebef;
+    }
+
+    .admin-grid thead th {
+        background: #f7f5f2;
+        padding: 14px 10px;
+        text-align: center;
+    }
+
+    .admin-grid-index {
+        width: 135px;
+        font-weight: 800;
+    }
+
+    .admin-grid-day-date,
+    .admin-grid-day-name {
+        display: block;
+    }
+
+    .admin-grid-day-date {
+        font-weight: 800;
+        margin-bottom: 3px;
+    }
+
+    .admin-grid-day-today .admin-grid-day-date,
+    .admin-grid-day-today .admin-grid-day-name,
+    .admin-grid-day-weekend .admin-grid-day-date,
+    .admin-grid-day-weekend .admin-grid-day-name {
+        color: #19bf63;
+    }
+
+    .admin-grid-pair {
+        background: #fffdfa;
+        text-align: center;
+        padding: 12px 8px;
+    }
+
+    .admin-grid-pair strong {
+        display: block;
+        font-size: 1.75rem;
+        line-height: 1;
+        font-family: 'Manrope', sans-serif;
+    }
+
+    .admin-grid-pair span {
+        display: block;
+        margin-top: 6px;
+        color: var(--text-soft);
+        font-weight: 600;
+    }
+
+    .admin-grid-slot {
+        padding: 8px;
+        vertical-align: top;
+        background: #fff;
+    }
+
+    .admin-grid-empty {
+        min-height: 88px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+    }
+
+    .admin-grid-lesson {
+        min-height: 88px;
+        border-radius: 14px;
+        padding: 10px 12px;
+        background: linear-gradient(180deg, #fcfdff 0%, #f4f8ff 100%);
+        border: 1px solid #dbe6ff;
+        border-left: 4px solid #0e7490;
+        display: grid;
+        align-content: start;
+        gap: 4px;
+        box-shadow: 0 8px 18px rgba(14, 116, 144, 0.08);
+    }
+
+    .admin-grid-lesson:hover .admin-grid-lesson-actions,
+    .admin-grid-lesson:focus-within .admin-grid-lesson-actions {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .admin-grid-lesson-stack {
+        display: grid;
+        gap: 8px;
+    }
+
+    .admin-grid-lesson-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: flex-start;
+    }
+
+    .admin-grid-lesson-title {
+        font-weight: 800;
+        font-size: 0.92rem;
+        line-height: 1.25;
+    }
+
+    .admin-grid-lesson-meta {
+        font-size: 0.78rem;
+        color: var(--text-soft);
+        line-height: 1.3;
+    }
+
+    .admin-grid-lesson-kind {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .admin-grid-lesson-kind.one-time {
+        background: rgba(197, 109, 31, 0.12);
+        color: var(--accent);
+    }
+
+    .admin-grid-lesson-kind.recurring {
+        background: rgba(14, 116, 144, 0.10);
+        color: var(--primary-strong);
+    }
+
+    .admin-grid-lesson-kind.cancelled {
+        background: rgba(182, 68, 68, 0.12);
+        color: var(--danger);
+    }
+
+    .admin-list-wrap {
+        overflow-x: auto;
+    }
+
+    .admin-list-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 920px;
+    }
+
+    .admin-list-table th,
+    .admin-list-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .admin-list-table th {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-soft);
+        background: rgba(20, 36, 45, 0.03);
+    }
+
+    .table-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(14, 116, 144, 0.10);
+        color: var(--primary-strong);
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .table-action-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+    }
+
+    .table-action-link.delete {
+        color: var(--danger);
+    }
+
+    .table-action-link.compact {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.84);
+    }
+
+    .empty-panel {
+        padding: 32px 24px;
+        color: var(--text-soft);
+    }
+
+    .admin-pagination {
+        padding: 16px 20px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .admin-pagination-link {
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+    }
+
+    .admin-pagination-page {
+        min-width: 72px;
+        padding: 10px 14px;
+        text-align: center;
+        border-radius: 999px;
+        background: rgba(14, 116, 144, 0.10);
+        color: var(--primary-strong);
+        font-weight: 700;
+    }
+
+    @media (max-width: 1160px) {
+        .admin-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .admin-filters form {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 760px) {
+        .admin-filters form {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="admin-timetable-page">
+    <div class="admin-toolbar">
+        <div class="admin-toolbar-copy">
+            <div class="admin-toolbar-kicker">Admin Timetable</div>
+            <div class="admin-toolbar-title">Jadvalni boshqarish markazi</div>
+            <div class="admin-toolbar-sub">Filterlash, ko‘rish, tahrirlash va yangi dars qo‘shish bir joyda jamlangan.</div>
+        </div>
+        <div class="admin-actions">
+            <div class="week-badge">Joriy hafta: {{ week_type }}</div>
+            <a class="admin-btn admin-btn-primary" href="{% url 'timetable_create' %}?next={{ current_full_path|urlencode }}">Yangi dars</a>
+        </div>
+    </div>
+
+    <div class="admin-filters">
+        <form method="get">
+            <div class="admin-field is-select">
+                <label for="group">Guruh</label>
+                <select id="group" name="group">
+                    <option value="" {% if not selected_group_id %}selected{% endif %}>Barcha guruhlar</option>
+                    {% for group_id, group_name in group_options %}
+                    <option value="{{ group_id }}" {% if selected_group_id == group_id|stringformat:"s" %}selected{% endif %}>{{ group_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="admin-field is-select">
+                <label for="day">Kun</label>
+                <select id="day" name="day">
+                    {% for option in day_options %}
+                    <option value="{{ option.value }}" {% if selected_day == option.value %}selected{% endif %}>{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="admin-field">
+                <label for="q">Qidiruv</label>
+                <input id="q" type="text" name="q" value="{{ search_query }}" placeholder="Fan, guruh, o‘qituvchi yoki xona">
+            </div>
+
+            <button class="admin-btn admin-btn-primary" type="submit">Qo‘llash</button>
+            <a class="admin-btn admin-btn-light" href="{% url 'timetable_list' %}">Tozalash</a>
+        </form>
+    </div>
+
+    <div class="admin-grid-card">
+        <div class="section-head">
+            <div>
+                <div class="section-title">{{ context_title }}</div>
+                <div class="section-sub">Tanlangan davr bo'yicha darslar va bekor qilingan holatlar shu gridda ko'rinadi.</div>
+            </div>
+            <div class="table-badge">{{ stats.selected_group_count }} ta dars</div>
+        </div>
+
+        <div class="admin-grid-scroll">
+            <table class="admin-grid">
+                <thead>
+                    <tr>
+                        <th class="admin-grid-index">No</th>
+                        {% for day in days %}
+                        <th class="{% if day.is_today %}admin-grid-day-today{% elif day.is_weekend %}admin-grid-day-weekend{% endif %}">
+                            <span class="admin-grid-day-date">{{ day.date }}</span>
+                            <span class="admin-grid-day-name">{{ day.label }}</span>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pair in pairs %}
+                    <tr>
+                        <td class="admin-grid-pair">
+                            <strong>{{ pair.number }}</strong>
+                            <span>{{ pair.time }}</span>
+                        </td>
+                        {% for day in days %}
+                        <td class="admin-grid-slot">
+                            {% with entries=grid|get_item:day.val|get_item:pair.val %}
+                            {% if entries %}
+                                <div class="admin-grid-lesson-stack">
+                                {% for entry in entries %}
+                                <div class="admin-grid-lesson">
+                                    <div class="admin-grid-lesson-top">
+                                        <div class="admin-grid-lesson-title">{{ entry.title|truncatechars:32 }}</div>
+                                        <div class="admin-grid-lesson-actions">
+                                            <a class="table-action-link compact" href="{{ entry.edit_url }}?next={{ current_full_path|urlencode }}" title="Tahrirlash">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            {% if entry.type == "recurring" %}
+                                            <a class="table-action-link compact delete" href="{{ entry.cancel_url }}&next={{ current_full_path|urlencode }}" title="Bu haftadagi darsni bekor qilish">
+                                                <i class="bi bi-calendar-x"></i>
+                                            </a>
+                                            {% else %}
+                                            <a class="table-action-link compact delete" href="{{ entry.delete_url }}?next={{ current_full_path|urlencode }}" title="O‘chirish">
+                                                <i class="bi bi-trash3"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="admin-grid-lesson-meta">{{ entry.teacher_name }}</div>
+                                    <div class="admin-grid-lesson-meta">{{ entry.room }}</div>
+                                </div>
+                                {% endfor %}
+                                </div>
+                            {% else %}
+                            <div class="admin-grid-empty"></div>
+                            {% endif %}
+                            {% endwith %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="admin-list-card">
+        <div class="section-head">
+            <div>
+                <div class="section-title">Filterlangan darslar ro‘yxati</div>
+                <div class="section-sub">Bu yerda darslar va bekor qilingan yozuvlar ko'rsatiladi.</div>
+            </div>
+            <div class="table-badge">{{ displayed_lessons_count }} ta yozuv</div>
+        </div>
+
+        {% if filtered_schedules %}
+        <div class="admin-list-wrap">
+            <table class="admin-list-table">
+                <thead>
+                    <tr>
+                        <th>Sana</th>
+                        <th>Guruh</th>
+                        <th>Fan</th>
+                        <th>O‘qituvchi</th>
+                        <th>Xona</th>
+                        <th>Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in filtered_schedules %}
+                    <tr>
+                        <td>{{ item.date|date:"d.m.Y" }}</td>
+                        <td><strong>{{ item.group_name }}</strong></td>
+                        <td>
+                            {{ item.subject_name }}
+                            {% if item.reason %}
+                            <div class="admin-grid-lesson-meta">{{ item.reason }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.teacher_name }}</td>
+                        <td>{{ item.room }}</td>
+                        <td>
+                            <div class="admin-actions">
+                                {% if item.type == "recurring" %}
+                                <a class="table-action-link" href="{% url 'timetable_update' item.id %}?next={{ current_full_path|urlencode }}" title="Tahrirlash">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <a class="table-action-link delete" href="{% url 'lesson_cancellation_create' item.id %}?date={{ item.date|date:'Y-m-d' }}&next={{ current_full_path|urlencode }}" title="Bu sanadagi darsni bekor qilish">
+                                    <i class="bi bi-calendar-x"></i>
+                                </a>
+                                {% else %}
+                                <a class="table-action-link delete" href="{% url 'lesson_cancellation_delete' item.cancel_id %}?next={{ current_full_path|urlencode }}" title="Bekor qilishni o‘chirish">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div class="admin-pagination">
+            {% if page_obj.has_previous %}
+            <a class="admin-pagination-link" href="?group={{ selected_group_id }}&day={{ selected_day }}&q={{ search_query }}&page={{ page_obj.previous_page_number }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+            {% endif %}
+
+            <div class="admin-pagination-page">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</div>
+
+            {% if page_obj.has_next %}
+            <a class="admin-pagination-link" href="?group={{ selected_group_id }}&day={{ selected_day }}&q={{ search_query }}&page={{ page_obj.next_page_number }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-panel">Tanlangan filter bo‘yicha dars topilmadi.</div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

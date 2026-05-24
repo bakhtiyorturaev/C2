@@ -1,0 +1,72 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+
+        <a class="navbar-brand" href="#">
+            <i class="bi bi-mortarboard-fill me-2"></i> Mening universitetim
+        </a>
+
+        <div class="collapse navbar-collapse">
+
+            <ul class="navbar-nav ms-auto align-items-center">
+
+                {% if user.is_authenticated %}
+
+                <!-- Notification Bell -->
+                <li class="nav-item dropdown me-3">
+                    <a class="nav-link dropdown-toggle position-relative" href="#" role="button"
+                        data-bs-toggle="dropdown">
+
+                        <i class="bi bi-bell-fill"></i>
+
+                        {% if unread_notifications > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            {{ unread_notifications }}
+                        </span>
+                        {% endif %}
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end">
+
+                        {% for notification in user.notifications.all|slice:":5" %}
+                        <li>
+                            <a class="dropdown-item {% if not notification.is_read %}fw-bold{% endif %}">
+                                {{ notification.title }}
+                            </a>
+                        </li>
+                        {% empty %}
+                        <li>
+                            <span class="dropdown-item text-muted">
+                                No notifications
+                            </span>
+                        </li>
+                        {% endfor %}
+
+                    </ul>
+                </li>
+
+                <!-- User Info -->
+                <li class="nav-item me-3 text-white">
+                    {{ user.username }} ({{ user.role|title }})
+                </li>
+
+                <!-- Logout -->
+                <li class="nav-item">
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'logout' %}">
+                        Logout
+                    </a>
+                </li>
+
+                {% else %}
+
+                <li class="nav-item">
+                    <a class="btn btn-outline-light" href="{% url 'login' %}">
+                        Login
+                    </a>
+                </li>
+
+                {% endif %}
+
+            </ul>
+        </div>
+    </div>
+</nav>

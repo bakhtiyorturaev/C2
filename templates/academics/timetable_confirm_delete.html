@@ -1,0 +1,146 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ delete_title|default:"Darsni o'chirish" }} | Mening universitetim{% endblock %}
+{% block page_title %}{{ delete_title|default:"Darsni o'chirish" }}{% endblock %}
+
+{% block content %}
+<style>
+    .timetable-delete-shell {
+        max-width: 760px;
+        margin: 0 auto;
+        display: grid;
+        gap: 18px;
+    }
+
+    .timetable-delete-topbar,
+    .timetable-delete-card {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .timetable-delete-topbar {
+        padding: 18px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .timetable-delete-kicker {
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--danger);
+    }
+
+    .timetable-delete-title {
+        margin-top: 4px;
+        font-family: 'Manrope', sans-serif;
+        font-size: 1.35rem;
+        font-weight: 800;
+    }
+
+    .timetable-delete-sub {
+        margin-top: 4px;
+        color: var(--text-soft);
+        font-size: 0.92rem;
+    }
+
+    .timetable-delete-card {
+        overflow: hidden;
+    }
+
+    .timetable-delete-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .timetable-delete-body {
+        padding: 22px;
+        display: grid;
+        gap: 18px;
+    }
+
+    .timetable-delete-summary {
+        padding: 18px;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: rgba(20, 36, 45, 0.03);
+        display: grid;
+        gap: 10px;
+    }
+
+    .timetable-delete-row {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 12px;
+    }
+
+    .timetable-delete-row span {
+        color: var(--text-soft);
+        font-weight: 700;
+    }
+
+    .timetable-delete-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+        .timetable-delete-topbar,
+        .timetable-delete-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .timetable-delete-row {
+            grid-template-columns: 1fr;
+            gap: 4px;
+        }
+    }
+</style>
+
+<section class="timetable-delete-shell">
+    <div class="timetable-delete-topbar">
+        <div>
+            <div class="timetable-delete-kicker">Delete Confirmation</div>
+            <div class="timetable-delete-title">{{ delete_title|default:"Jadval yozuvini o‘chirish" }}</div>
+            <div class="timetable-delete-sub">Bu amal yozuvni ro‘yxatdan olib tashlaydi. Kerakli ma’lumotni bir marta tekshirib oling.</div>
+        </div>
+        <a href="{{ next_url|default:'/' }}" class="btn btn-secondary">Orqaga</a>
+    </div>
+
+    <div class="timetable-delete-card">
+        <div class="timetable-delete-header">
+            <span class="card-header-title">Tasdiqlash oynasi</span>
+        </div>
+        <div class="timetable-delete-body">
+            <p>{{ delete_prompt|default:"Tanlangan yozuvni o‘chirmoqchimisiz?" }}</p>
+            <div class="timetable-delete-summary">
+                <div class="timetable-delete-row"><span>Fan</span><strong>{{ timetable.subject.name }}</strong></div>
+                <div class="timetable-delete-row"><span>O‘qituvchi</span><strong>{{ timetable.teacher.user.get_full_name|default:timetable.teacher.user.username }}</strong></div>
+                <div class="timetable-delete-row"><span>Kun</span><strong>{{ timetable.get_weekday_display }}</strong></div>
+                <div class="timetable-delete-row"><span>Xona</span><strong>{{ timetable.room|default:"Auditoriya belgilanmagan" }}</strong></div>
+                {% if delete_meta_date %}
+                <div class="timetable-delete-row"><span>Sana</span><strong>{{ delete_meta_date|date:"d.m.Y" }}</strong></div>
+                {% endif %}
+                {% if delete_meta_reason %}
+                <div class="timetable-delete-row"><span>Sabab</span><strong>{{ delete_meta_reason }}</strong></div>
+                {% endif %}
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+                <div class="timetable-delete-actions">
+                    <a href="{{ next_url|default:'/' }}" class="btn btn-secondary">Bekor qilish</a>
+                    <button type="submit" class="btn btn-danger">{{ confirm_label|default:"O‘chirishni tasdiqlash" }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

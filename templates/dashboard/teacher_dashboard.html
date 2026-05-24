@@ -1,0 +1,202 @@
+{% extends "base/base.html" %}
+
+{% block title %}Bosh sahifa | Mening universitetim{% endblock %}
+{% block page_title %}Bosh sahifa{% endblock %}
+{% block breadcrumb %}Asosiy{% endblock %}
+
+{% block content %}
+<style>
+    .hemis-dashboard {
+        display: grid;
+        gap: 20px;
+    }
+
+    .hemis-dashboard-breadcrumb {
+        color: #8b96a7;
+        font-size: 0.86rem;
+    }
+
+    .hemis-dashboard-breadcrumb a {
+        color: #687588;
+        text-decoration: none;
+    }
+
+    .hemis-dashboard-breadcrumb span {
+        margin: 0 8px;
+        color: #c1c8d3;
+    }
+
+    .hemis-section {
+        background: #fff;
+        border: 1px solid #d9e3ec;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .hemis-section-header {
+        padding: 10px 14px;
+        border-top: 3px solid #17b6e6;
+        color: #2d3b4e;
+        font-size: 1rem;
+    }
+
+    .hemis-cards {
+        padding: 12px 10px 16px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px;
+    }
+
+    .hemis-card {
+        min-height: 132px;
+        border: 1px solid #0fb8ef;
+        background: #fff;
+        display: grid;
+        grid-template-rows: 1fr auto;
+    }
+
+    .hemis-card-body {
+        position: relative;
+        padding: 14px 16px 10px;
+    }
+
+    .hemis-card-value {
+        color: #3d91c6;
+        font-size: 3rem;
+        line-height: 1;
+        font-weight: 700;
+    }
+
+    .hemis-card-title {
+        margin-top: 12px;
+        color: #3d91c6;
+        font-size: 0.98rem;
+    }
+
+    .hemis-card-icon {
+        position: absolute;
+        top: 8px;
+        right: 14px;
+        color: rgba(0, 0, 0, 0.16);
+        font-size: 4.25rem;
+        line-height: 1;
+    }
+
+    .hemis-card-footer {
+        min-height: 28px;
+        padding: 0 14px;
+        background: #f3f5f7;
+        border-top: 1px solid #e7edf3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .hemis-card-link,
+    .hemis-card-link:visited {
+        color: #3d91c6;
+        text-decoration: none;
+        font-size: 0.95rem;
+    }
+
+    .hemis-card-link.is-disabled {
+        color: #7e8a99;
+        pointer-events: none;
+    }
+
+    .hemis-empty-note {
+        padding: 0 14px 14px;
+        color: #7e8a99;
+        font-size: 0.88rem;
+    }
+
+    @media (max-width: 1100px) {
+        .hemis-cards {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+    }
+</style>
+
+<div class="hemis-dashboard">
+    <div class="hemis-dashboard-breadcrumb">
+        <a href="{% url 'dashboard_home' %}">Asosiy</a><span>/</span><span>Bosh sahifa</span>
+    </div>
+
+    <section class="hemis-section">
+        <div class="hemis-section-header">Mashg'ulotlar</div>
+        <div class="hemis-cards">
+            <div class="hemis-card">
+                <div class="hemis-card-body">
+                    <div class="hemis-card-value">{{ teacher_journal_count }}</div>
+                    <div class="hemis-card-title">Davomat jurnali</div>
+                    <div class="hemis-card-icon"><i class="bi bi-journal-check"></i></div>
+                </div>
+                <div class="hemis-card-footer">
+                    <a class="hemis-card-link" href="{% url 'attendance_list' %}"><i class="bi bi-arrow-right-circle-fill"></i> Davomat jurnali</a>
+                </div>
+            </div>
+
+            <div class="hemis-card">
+                <div class="hemis-card-body">
+                    <div class="hemis-card-value">{{ weekly_lessons }}</div>
+                    <div class="hemis-card-title">Mening dars jadvalim</div>
+                    <div class="hemis-card-icon"><i class="bi bi-calendar3"></i></div>
+                </div>
+                <div class="hemis-card-footer">
+                    <a class="hemis-card-link" href="{% url 'timetable_list' %}"><i class="bi bi-arrow-right-circle-fill"></i> Mening dars jadvalim</a>
+                </div>
+            </div>
+
+            <div class="hemis-card">
+                <div class="hemis-card-body">
+                    <div class="hemis-card-value">{{ assigned_subjects }}</div>
+                    <div class="hemis-card-title">Darslar ro'yxati</div>
+                    <div class="hemis-card-icon"><i class="bi bi-list-ul"></i></div>
+                </div>
+                <div class="hemis-card-footer">
+                    <a class="hemis-card-link" href="{% url 'subject_list' %}"><i class="bi bi-arrow-right-circle-fill"></i> Darslar ro'yxati</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="hemis-section">
+        <div class="hemis-section-header">Nazoratlar</div>
+        <div class="hemis-cards">
+            <div class="hemis-card">
+                <div class="hemis-card-body">
+                    <div class="hemis-card-value">0</div>
+                    <div class="hemis-card-title">Oraliq nazorat</div>
+                    <div class="hemis-card-icon"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+                <div class="hemis-card-footer">
+                    <span class="hemis-card-link is-disabled"><i class="bi bi-arrow-right-circle-fill"></i> Oraliq nazorat</span>
+                </div>
+            </div>
+
+            <div class="hemis-card">
+                <div class="hemis-card-body">
+                    <div class="hemis-card-value">0</div>
+                    <div class="hemis-card-title">Yakuniy nazorat</div>
+                    <div class="hemis-card-icon"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+                <div class="hemis-card-footer">
+                    <span class="hemis-card-link is-disabled"><i class="bi bi-arrow-right-circle-fill"></i> Yakuniy nazorat</span>
+                </div>
+            </div>
+
+            <div class="hemis-card">
+                <div class="hemis-card-body">
+                    <div class="hemis-card-value">0</div>
+                    <div class="hemis-card-title">Boshqa nazoratlar</div>
+                    <div class="hemis-card-icon"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+                <div class="hemis-card-footer">
+                    <span class="hemis-card-link is-disabled"><i class="bi bi-arrow-right-circle-fill"></i> Boshqa nazoratlar</span>
+                </div>
+            </div>
+        </div>
+        <div class="hemis-empty-note">Nazorat modullari hali to'liq ulanmagan joylarda kartalar faqat ko‘rsatish rejimida turadi.</div>
+    </section>
+</div>
+{% endblock %}
